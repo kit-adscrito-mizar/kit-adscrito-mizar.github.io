@@ -1,6 +1,6 @@
 // Kit del adscrito: guarda la app en el móvil para que abra sin conexión.
 // Los datos del centro (novedades, efemérides) no se guardan aquí: la app guarda su última copia aparte.
-const VERSION = 'kit-v3';
+const VERSION = 'kit-v4';
 const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

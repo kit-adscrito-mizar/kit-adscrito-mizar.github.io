@@ -864,7 +864,7 @@ function pintarRezar() {
   // Preces: vienen de la hoja de contenido del centro
   const cont = SERV && SERV.contenido || {};
   const preces = idioma === 'la' ? cont.preces_la : cont.preces_es;
-  const botonesPreces = `<div style="font-family:var(--sans)">
+  const botonesPreces = `<div style="font-family:var(--sans);white-space:normal">
       <p class="muted" style="margin-top:0">Texto oficial de opusdei.org, preparado para el móvil.</p>
       <a class="btn full" href="https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf" target="_blank" rel="noopener">🕊️ Rezar las Preces (latín y español)</a>
       <a class="btn sec full" style="margin-top:8px" href="https://multimedia.opusdei.org/pdf/es/preces-mobile.pdf" target="_blank" rel="noopener">Solo en latín</a></div>`;
