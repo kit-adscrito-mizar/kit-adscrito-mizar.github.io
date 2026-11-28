@@ -98,6 +98,36 @@ body.oscuro nav.tabs button.on{color:var(--gold)}
 .toast.on{opacity:1}
 details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .lista-edit .fila{margin-bottom:6px}
+/* Efemérides, al estilo del Libro de comidas */
+.ef-card{background:var(--gold-soft);border:2px solid color-mix(in srgb, var(--gold) 40%, transparent);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.ef-card-h,.ef-card-f{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ef-card-h{font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.ef-n{font-family:var(--sans);letter-spacing:0;text-transform:none;font-size:13px}
+.ef-car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ef-car::-webkit-scrollbar{display:none}
+.ef-sl{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.ef-y{display:block;margin-top:6px;font-size:17px}
+.ef-y .muted{margin-left:8px;font-size:13px}
+.ef-t{display:block;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.25;margin:4px 0 0}
+.ef-ex{display:block;font-size:15px;line-height:1.45;margin-top:6px}
+.ef-card-f{margin-top:8px;font-size:15px;font-weight:700}
+.ef-dots{display:flex;gap:2px;align-items:center}
+.ef-dot{width:24px;height:24px;border:0;background:none;padding:0;position:relative;cursor:pointer}
+.ef-dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:color-mix(in srgb, var(--gold) 35%, transparent)}
+.ef-dot[aria-current="true"]::after{background:var(--gold)}
+.ef-ver{background:none;border:0;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;padding:6px 0}
+body.oscuro .ef-ver{color:var(--gold)}
+.ef-hint{margin:2px 0 0;font-size:13px}
+.ef-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ef-nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:42px;height:38px;font-size:18px;cursor:pointer}
+.ef-nav .t{text-align:center;font-family:var(--serif);font-size:19px}
+.ef-sub{font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.ef-fecha{margin:0 0 14px;flex-wrap:wrap}
+.ef-fecha input{max-width:190px}
+.ef-art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.ef-art .ef-t{margin:4px 0 8px;font-size:20px}
+.ef-p{margin:0 0 8px;font-size:16px;line-height:1.55}
+.preces-pdf{width:100%;height:72vh;border:0;border-radius:10px;background:#fff}
 .lista-edit .del{flex:none;width:40px;background:none;border:1px solid var(--line);border-radius:10px;height:42px;color:var(--red);cursor:pointer;font-size:18px}
 </style>
 </head>
@@ -133,15 +163,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
   <section id="v-hoy">
     <div id="avisoCentro" class="aviso oculto"></div>
 
-    <div class="card">
-      <h2>Efemérides de hoy</h2>
-      <div id="efemerides"><p class="muted">Cargando…</p></div>
-    </div>
-
-    <div class="card">
-      <h2>Novedades del Padre</h2>
-      <div id="novedades"><p class="muted">Cargando…</p></div>
-    </div>
+    <div id="efCard"></div>
 
     <div class="card">
       <h2>Plan de vida de hoy</h2>
@@ -156,21 +178,32 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
     </div>
   </section>
 
+  <!-- ================= EFEMÉRIDES (desde Hoy) ================= -->
+  <section id="v-efem" class="oculto">
+    <p style="margin:0 0 8px"><button class="link" id="efVolver">← Hoy</button></p>
+    <div class="ef-nav">
+      <button id="efAnt" aria-label="Día anterior">‹</button>
+      <div class="t"><div id="efTitulo"></div><div class="ef-sub" id="efSub"></div></div>
+      <button id="efSig" aria-label="Día siguiente">›</button>
+    </div>
+    <div class="fila ef-fecha"><label for="efFecha" style="margin:0;flex:none">Ir a una fecha</label><input type="date" id="efFecha"><button class="link oculto" id="efHoy" style="flex:none">Volver a hoy</button></div>
+    <div id="efLista"></div>
+  </section>
+
   <!-- ================= REZAR ================= -->
   <section id="v-rezar" class="oculto">
     <div class="seg" id="segRezar">
       <button data-s="preces" class="on">Preces</button>
       <button data-s="oraciones">Oraciones</button>
       <button data-s="confesion">Confesión</button>
+      <button data-s="padre">Del Padre<span class="badge oculto" id="badgePadreSeg" style="position:static;margin-left:4px"></span></button>
     </div>
 
     <div id="r-preces">
-      <div class="lang" data-lang-toggle></div>
-      <div class="card"><div id="precesTexto" class="oracion"></div></div>
+      <div class="card" style="padding:10px"><div id="precesTexto"></div></div>
     </div>
 
     <div id="r-oraciones" class="oculto">
-      <div class="lang" data-lang-toggle></div>
       <div id="oracionesLista"></div>
     </div>
 
@@ -190,9 +223,15 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
       <div class="card">
         <h2>Para prepararla</h2>
         <div class="item"><a href="https://opusdei.org/es-es/article/guia-visual-para-la-confesion/" target="_blank" rel="noopener">Guía visual para la confesión ↗</a><div class="muted">El cartel ilustrado de opusdei.org</div></div>
-        <div class="item"><a href="https://opusdei.org/es-es/article/examen-de-conciencia-para-la-confesion-adultos/" target="_blank" rel="noopener">Examen de conciencia para adultos ↗</a></div>
         <div class="item"><a href="https://opusdei.org/es-es/article/examen-de-conciencia-para-la-confesion-jovenes/" target="_blank" rel="noopener">Examen de conciencia para jóvenes ↗</a></div>
         <div class="item"><a href="https://opusdei.org/es/article/la-confesion-una-guia-breve/" target="_blank" rel="noopener">La Confesión: una guía paso a paso ↗</a></div>
+      </div>
+    </div>
+    <div id="r-padre" class="oculto">
+      <div class="card">
+        <h2>Novedades del Padre</h2>
+        <div id="novedades"><p class="muted">Cargando…</p></div>
+        <p class="muted" style="margin-bottom:0">Se revisa cada mañana la web de la Obra.</p>
       </div>
     </div>
   </section>
@@ -307,8 +346,8 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 </main>
 
 <nav class="tabs" id="tabs">
-  <button data-v="hoy" class="on"><span class="ic">☀️</span>Hoy<span class="badge oculto" id="badgeHoy"></span></button>
-  <button data-v="rezar"><span class="ic">🕊️</span>Rezar</button>
+  <button data-v="hoy" class="on"><span class="ic">☀️</span>Hoy</button>
+  <button data-v="rezar"><span class="ic">🕊️</span>Rezar<span class="badge oculto" id="badgeRezar"></span></button>
   <button data-v="formacion"><span class="ic">📖</span>Formación</button>
   <button data-v="notas"><span class="ic">✍️</span>Mi oración</button>
   <button data-v="mas"><span class="ic">⚙️</span>Más</button>
@@ -560,6 +599,7 @@ const GRUPOS_ORACIONES = [
   { titulo: 'Difuntos', ids: ['difuntos'] }
 ];
 const URL_DEVOCIONARIO = 'https://opusdei.org/es/prayers/?pb1=es&pb2=latin';
+const URL_PRECES = 'https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf';
 
 /* =========================================================
    UTILIDADES
@@ -800,40 +840,8 @@ function pintarHoy() {
   $('#avisoCentro').classList.toggle('oculto', !aviso);
   if (aviso) $('#avisoCentro').textContent = aviso;
 
-  // Efemérides
-  const ef = $('#efemerides');
-  const lista = SERV && SERV.efemerides ? (SERV.efemerides[ymd(hoy)] || []) : null;
-  if (!cfg().servidor) ef.innerHTML = '<p class="muted">Aparecerán al conectar con el centro.</p>';
-  else if (lista === null) ef.innerHTML = '<p class="muted">Cargando…</p>';
-  else if (!lista.length) ef.innerHTML = '<p class="muted">Hoy no hay efemérides.</p>';
-  else {
-    ef.innerHTML = lista.map((e, i) => `<div class="item"><p class="efem-t">${esc(e.titulo)}</p>
-      ${e.texto ? `<div class="efem-d ${e.texto.length > 320 ? 'recortado' : ''}" id="ef${i}">${esc(e.texto)}</div>
-      ${e.texto.length > 320 ? `<button class="link" data-ef="${i}">Leer más</button>` : ''}` : ''}</div>`).join('');
-    ef.querySelectorAll('[data-ef]').forEach(b => b.onclick = () => { $('#ef' + b.dataset.ef).classList.remove('recortado'); b.remove(); });
-  }
-
-  // Novedades del Padre
-  const nv = $('#novedades');
-  const nov = SERV && SERV.novedades ? SERV.novedades : null;
-  let vistas = LS.get('vistas', null);
-  if (nov && vistas === null) { vistas = nov.map(n => n.url); LS.set('vistas', vistas); } // la primera vez no marca todo como nuevo
-  vistas = vistas || [];
-  const nuevas = nov ? nov.filter(n => !vistas.includes(n.url)).length : 0;
-  $('#badgeHoy').textContent = nuevas; $('#badgeHoy').classList.toggle('oculto', !nuevas);
-  if (!cfg().servidor) nv.innerHTML = '<p class="muted">Aparecerán al conectar con el centro.</p>';
-  else if (!nov) nv.innerHTML = '<p class="muted">Cargando…</p>';
-  else if (!nov.length) nv.innerHTML = '<p class="muted">De momento no hay textos.</p>';
-  else {
-    nv.innerHTML = nov.slice(0, 8).map(n => `<div class="item">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener" data-url="${esc(n.url)}">${esc(n.titulo)}</a>
-      ${vistas.includes(n.url) ? '' : '<span class="nuevo">Nuevo</span>'}
-      ${n.fecha ? `<div class="muted">${esc(n.fecha)}</div>` : ''}</div>`).join('');
-    nv.querySelectorAll('a[data-url]').forEach(a => a.addEventListener('click', () => {
-      const v = LS.get('vistas', []); if (!v.includes(a.dataset.url)) { v.push(a.dataset.url); LS.set('vistas', v.slice(-300)); }
-      setTimeout(pintarHoy, 300);
-    }));
-  }
+  pintarTarjetaEfem();
+  pintarBadgePadre();
 
   // Plan de vida
   const plan = LS.get('plan', PLAN_POR_DEFECTO);
@@ -848,37 +856,127 @@ function pintarHoy() {
   });
 }
 
+/* ---------- EFEMÉRIDES ---------- */
+// Los títulos del calendario empiezan por el año: "1937 PP 10: Ribalera"
+function efItem(e) { const m = String(e.titulo || '').match(/^(\d{4})\s*[-–·:.]?\s*(.*)$/); return m ? { a: +m[1], t: m[2] || m[1], x: e.texto || '' } : { a: null, t: e.titulo || '', x: e.texto || '' }; }
+const efOrden = (a, b) => (a.a || 9999) - (b.a || 9999);
+const haceAnios = (a, f) => { if (!a) return ''; const n = Number(f.slice(0, 4)) - a; return n <= 0 ? '' : n === 1 ? 'hace 1 año' : `hace ${n} años`; };
+function extracto(x, n = 260) { const s = String(x || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return { txt: s, corto: false }; const c = s.slice(0, n), i = c.lastIndexOf(' '); return { txt: (i > n * 0.7 ? c.slice(0, i) : c) + '…', corto: true }; }
+const parrafos = x => String(x || '').trim().split(/\n+/).filter(p => p.trim()).map(p => `<p class="ef-p">${esc(p.trim())}</p>`).join('');
+let efCache = {}; // fecha -> lista
+function efDe(f) { if (efCache[f]) return efCache[f]; const l = SERV && SERV.efemerides && SERV.efemerides[f]; return l ? l.map(efItem).sort(efOrden) : null; }
+let efSlide = 0;
+function pintarTarjetaEfem() {
+  const f = ymd(new Date()), l = efDe(f), cont = $('#efCard');
+  if (!l || !l.length) { cont.innerHTML = l ? '' : '<div class="ef-card"><div class="ef-card-h"><span>Tal día como hoy</span></div><p class="muted" style="margin:8px 0 0">Cargando…</p></div>'; return; }
+  const n = l.length, act = Math.min(efSlide, n - 1), d = new Date();
+  cont.innerHTML = `<div class="ef-card">
+    <div class="ef-card-h"><span>Tal día como hoy · ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</span>${n > 1 ? `<span class="ef-n">${act + 1} de ${n}</span>` : ''}</div>
+    <div class="ef-car" id="ef-car">${l.map((it, i) => { const ex = extracto(it.x); return `<button class="ef-sl" data-i="${i}">
+      ${it.a ? `<span class="ef-y"><b>${it.a}</b><span class="muted">${esc(haceAnios(it.a, f))}</span></span>` : ''}
+      <span class="ef-t">${esc(it.t)}</span>${ex.txt ? `<span class="ef-ex">${esc(ex.txt)}</span>` : ''}</button>`; }).join('')}</div>
+    <div class="ef-card-f">${n > 1 ? `<span class="ef-dots">${l.map((_, i) => `<button class="ef-dot" data-v="${i}" aria-label="Efeméride ${i + 1} de ${n}" aria-current="${i === act}"></button>`).join('')}</span>` : '<span></span>'}
+      <button class="ef-ver" id="efVer">Ver efemérides →</button></div>
+    ${n > 1 ? `<p class="ef-hint muted">Desliza para ver ${n === 2 ? 'la otra' : 'las demás'}</p>` : ''}</div>`;
+  const car = $('#ef-car');
+  requestAnimationFrame(() => { car.scrollLeft = act * (car.clientWidth + 16); });
+  car.addEventListener('scroll', () => {
+    const i = Math.max(0, Math.round(car.scrollLeft / (car.clientWidth + 16))); efSlide = i;
+    const k = cont.querySelector('.ef-n'); if (k) k.textContent = `${i + 1} de ${n}`;
+    cont.querySelectorAll('.ef-dot').forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
+  });
+  cont.querySelectorAll('.ef-dot').forEach(b => b.onclick = () => car.scrollTo({ left: +b.dataset.v * (car.clientWidth + 16), behavior: 'smooth' }));
+  cont.querySelectorAll('.ef-sl').forEach(b => b.onclick = () => abrirEfem(f, +b.dataset.i));
+  $('#efVer').onclick = () => abrirEfem(f);
+}
+
+let efFecha = ymd(new Date()), efAbiertas = new Set();
+function abrirEfem(f, abrir) {
+  efFecha = f; if (abrir != null) efAbiertas.add(f + '|' + abrir);
+  $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-efem'));
+  window.scrollTo(0, 0); pintarEfem();
+}
+async function pintarEfem() {
+  const f = efFecha, d = new Date(f + 'T12:00:00'), hoy = ymd(new Date()), esHoy = f === hoy;
+  let l = efDe(f);
+  $('#efTitulo').textContent = `${DIAS[d.getDay()].replace(/^./, m => m.toUpperCase())}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  $('#efFecha').value = f; $('#efHoy').classList.toggle('oculto', esHoy);
+  const sub = n => $('#efSub').textContent = [esHoy ? 'Hoy' : '', n == null ? '' : n === 1 ? '1 efeméride' : `${n} efemérides`].filter(Boolean).join(' · ');
+  sub(l ? l.length : null);
+  if (!l) {
+    $('#efLista').innerHTML = '<p class="muted">Cargando…</p>';
+    try { const j = await api('efemerides', { desde: f }); Object.entries(j.efemerides || {}).forEach(([k, v]) => efCache[k] = v.map(efItem).sort(efOrden)); }
+    catch (e) { if (efFecha === f) $('#efLista').innerHTML = `<p class="muted">${esc(e.message || 'Sin conexión')}</p>`; return; }
+    if (efFecha !== f) return;
+    l = efCache[f] || []; sub(l.length);
+  }
+  $('#efLista').innerHTML = !l.length ? '<div class="card muted">No hay efemérides este día.</div>' : l.map((it, i) => {
+    const k = f + '|' + i, ab = efAbiertas.has(k), ex = extracto(it.x);
+    return `<article class="ef-art">${it.a ? `<div class="ef-y"><b>${it.a}</b><span class="muted">${esc(haceAnios(it.a, f))}</span></div>` : ''}
+      <h3 class="ef-t">${esc(it.t)}</h3>${!it.x ? '' : ab ? parrafos(it.x) : `<p class="ef-p">${esc(ex.txt)}</p>`}
+      ${ex.corto ? `<button class="btn sec" data-k="${esc(k)}">${ab ? 'Leer menos ▴' : 'Leer más ▾'}</button>` : ''}</article>`;
+  }).join('');
+  $$('#efLista [data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; efAbiertas.has(k) ? efAbiertas.delete(k) : efAbiertas.add(k); pintarEfem(); });
+}
+const moverDia = n => { const d = new Date(efFecha + 'T12:00:00'); d.setDate(d.getDate() + n); efFecha = ymd(d); pintarEfem(); };
+$('#efAnt').onclick = () => moverDia(-1);
+$('#efSig').onclick = () => moverDia(1);
+$('#efFecha').onchange = e => { if (e.target.value) { efFecha = e.target.value; pintarEfem(); } };
+$('#efHoy').onclick = () => { efFecha = ymd(new Date()); pintarEfem(); };
+$('#efVolver').onclick = () => irA('hoy');
+
+/* ---------- NOVEDADES DEL PADRE (en Rezar) ---------- */
+function vistasPadre() {
+  const nov = SERV && SERV.novedades ? SERV.novedades : null;
+  let v = LS.get('vistas', null);
+  if (nov && v === null) { v = nov.map(n => n.url); LS.set('vistas', v); } // la primera vez no marca todo como nuevo
+  return { nov, vistas: v || [] };
+}
+function pintarBadgePadre() {
+  const { nov, vistas } = vistasPadre();
+  const n = nov ? nov.filter(x => !vistas.includes(x.url)).length : 0;
+  ['#badgeRezar', '#badgePadreSeg'].forEach(s => { $(s).textContent = n; $(s).classList.toggle('oculto', !n); });
+}
+function pintarPadre() {
+  const nv = $('#novedades'), { nov, vistas } = vistasPadre();
+  pintarBadgePadre();
+  if (!nov) nv.innerHTML = '<p class="muted">Cargando…</p>';
+  else if (!nov.length) nv.innerHTML = '<p class="muted">De momento no hay textos.</p>';
+  else {
+    nv.innerHTML = nov.slice(0, 12).map(n => `<div class="item">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener" data-url="${esc(n.url)}">${esc(n.titulo)}</a>
+      ${vistas.includes(n.url) ? '' : '<span class="nuevo">Nuevo</span>'}
+      ${n.fecha ? `<div class="muted">${esc(n.fecha)}</div>` : ''}</div>`).join('');
+    nv.querySelectorAll('a[data-url]').forEach(a => a.addEventListener('click', () => {
+      const v = LS.get('vistas', []); if (!v.includes(a.dataset.url)) { v.push(a.dataset.url); LS.set('vistas', v.slice(-300)); }
+      setTimeout(pintarPadre, 300);
+    }));
+  }
+}
+
 /* ---------- REZAR ---------- */
-let idioma = LS.get('idioma', 'es');
 let subRezar = 'preces';
 $$('#segRezar button').forEach(b => b.onclick = () => { subRezar = b.dataset.s; pintarRezar(); });
 
 function pintarRezar() {
   $$('#segRezar button').forEach(b => b.classList.toggle('on', b.dataset.s === subRezar));
-  ['preces', 'oraciones', 'confesion'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
-  $$('[data-lang-toggle]').forEach(el => {
-    el.innerHTML = `<button data-l="es" class="${idioma === 'es' ? 'on' : ''}">Español</button><button data-l="la" class="${idioma === 'la' ? 'on' : ''}">Latín</button>`;
-    el.querySelectorAll('button').forEach(b => b.onclick = () => { idioma = b.dataset.l; LS.set('idioma', idioma); pintarRezar(); });
-  });
+  ['preces', 'oraciones', 'confesion', 'padre'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
+  if (subRezar === 'padre') pintarPadre(); else pintarBadgePadre();
 
-  // Preces: vienen de la hoja de contenido del centro
-  const cont = SERV && SERV.contenido || {};
-  const preces = idioma === 'la' ? cont.preces_la : cont.preces_es;
-  const botonesPreces = `<div style="font-family:var(--sans);white-space:normal">
-      <p class="muted" style="margin-top:0">Texto oficial de opusdei.org, preparado para el móvil.</p>
-      <a class="btn full" href="https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf" target="_blank" rel="noopener">🕊️ Rezar las Preces (latín y español)</a>
-      <a class="btn sec full" style="margin-top:8px" href="https://multimedia.opusdei.org/pdf/es/preces-mobile.pdf" target="_blank" rel="noopener">Solo en latín</a></div>`;
-  $('#precesTexto').innerHTML = preces ? formatoOracion(preces) + '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">' + botonesPreces : botonesPreces;
+  // Preces: el PDF oficial (latín y castellano) incrustado
+  if (!$('#precesTexto').dataset.ok) {
+    $('#precesTexto').dataset.ok = '1';
+    $('#precesTexto').innerHTML = `<iframe class="preces-pdf" title="Preces (latín y castellano)" loading="lazy"
+        src="https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(URL_PRECES)}"></iframe>
+      <a class="btn sec full" style="margin-top:10px" href="${URL_PRECES}" target="_blank" rel="noopener">Abrir el PDF a pantalla completa</a>`;
+  }
 
-  // Ángelus o Regina Coeli según el tiempo litúrgico, y luego el resto por grupos
+  // Oraciones: castellano y, debajo, el latín. El Ángelus (o el Regina Coeli en Pascua) va en Oraciones comunes.
   const pascual = esTiempoPascual(new Date());
-  const textoDe = o => (idioma === 'la' ? (o.la || o.es) : (o.es || o.la));
-  const aviso = o => (idioma === 'la' && !o.la) ? '<p class="muted">Solo en español.</p>' : (idioma === 'es' && !o.es) ? '<p class="muted">Solo en latín.</p>' : '';
-  const principal = ORACIONES[pascual ? 'regina' : 'angelus'];
-  let html = `<div class="card"><h2>${principal.titulo}</h2>${pascual ? '<p class="muted">Tiempo de Pascua: se reza en lugar del Ángelus.</p>' : ''}<div class="oracion">${formatoOracion(textoDe(principal))}</div></div>`;
-  html += GRUPOS_ORACIONES.map(g => `<div class="card"><h2>${g.titulo}</h2>${g.ids.map(id => {
+  const cuerpo = o => `${o.es ? `<div class="oracion" style="margin-top:8px">${formatoOracion(o.es)}</div>` : ''}${o.la ? `<div class="latin"><div class="muted" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 2px">Latín</div><div class="oracion" style="font-style:italic;color:var(--muted)">${formatoOracion(o.la)}</div></div>` : ''}`;
+  let html = GRUPOS_ORACIONES.map(g => `<div class="card"><h2>${g.titulo}</h2>${(g.titulo === 'Oraciones comunes' ? [pascual ? 'regina' : 'angelus', ...g.ids] : g.ids).map(id => {
     const o = ORACIONES[id];
-    return `<details class="item"><summary>${o.titulo}</summary>${aviso(o)}<div class="oracion" style="margin-top:8px">${formatoOracion(textoDe(o))}</div></details>`;
+    return `<details class="item"><summary>${o.titulo}${id === 'regina' ? ' <span class="muted" style="font-weight:normal">(en lugar del Ángelus)</span>' : ''}</summary>${cuerpo(o)}</details>`;
   }).join('')}</div>`).join('');
   html += `<div class="card"><h2>Devocionario completo</h2><p class="muted" style="margin-top:0">Todas las oraciones del devocionario de opusdei.org, en español y latín: Santísima Trinidad, adoración eucarística, antes y después de Misa, himnos, otras devociones…</p>
     <a class="btn full" href="${URL_DEVOCIONARIO}" target="_blank" rel="noopener">📖 Abrir el devocionario</a></div>`;

@@ -203,6 +203,13 @@ const ACCIONES = {
     return { perfil: perfil_(u), contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde) };
   },
 
+  // Efemérides de una semana a partir de una fecha (para ir a otros días)
+  efemerides(p) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.desde || '')) throw new Error('Fecha no válida');
+    const [y, m, d] = p.desde.split('-').map(Number);
+    return { efemerides: efemerides_(new Date(y, m - 1, d, 12)) };
+  },
+
   /* --- solo administrador --- */
   listarUsuarios(p, u) {
     soloAdmin_(u);
