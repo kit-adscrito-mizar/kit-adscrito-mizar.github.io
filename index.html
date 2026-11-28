@@ -468,7 +468,7 @@ Sicut erat in principio, et nunc et semper, et in saecula saeculorum. Amen.` },
 
   senal: { titulo: 'Señal de la cruz', es:
 `Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.`,
-  la: `In nomine Patris, et Filii, et Spiritus Sancti. Amen.` },
+  la: `Per signum Crucis de inimícis nostris líbera nos, Deus noster. In nómine Patris, et Fílii, et Spíritus Sancti. Amen.` },
 
   padrenuestro: { titulo: 'Padrenuestro', es:
 `Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén.`,
@@ -536,7 +536,41 @@ Et iube me venire ad te,
 ut cum Sanctis tuis laudem te
 in saecula saeculorum. Amen.` },
 
-  adoro: { titulo: 'Adoro te devote', es: null, la:
+  adoro: { titulo: 'Adoro te devote', traduccion: true, es:
+`Te adoro con devoción, Dios escondido,
+que bajo estas apariencias te ocultas verdaderamente:
+a ti se somete mi corazón por entero,
+porque, al contemplarte, todo él desfallece.
+
+La vista, el tacto y el gusto se engañan contigo,
+pero basta el oído para creer con firmeza;
+creo todo lo que ha dicho el Hijo de Dios:
+nada hay más verdadero que esta palabra de la Verdad.
+
+En la cruz se escondía solo la divinidad,
+pero aquí se esconde también la humanidad;
+creyendo y confesando ambas,
+pido lo que pidió el ladrón arrepentido.
+
+No veo las llagas como las vio Tomás,
+pero te confieso mi Dios;
+haz que yo crea en ti cada vez más,
+que en ti espere y que te ame.
+
+¡Oh memorial de la muerte del Señor!
+Pan vivo que das la vida al hombre:
+concede a mi alma vivir de ti
+y saborear siempre tu dulzura.
+
+Piadoso pelícano, Señor Jesús,
+límpiame a mí, impuro, con tu sangre,
+de la que una sola gota puede salvar
+al mundo entero de todo pecado.
+
+Jesús, a quien ahora veo oculto,
+te ruego que se cumpla lo que tanto deseo:
+que, al contemplarte cara a cara,
+sea feliz viendo tu gloria. Amén.`, la:
 `Adoro te devote, latens Deitas,
 quae sub his figuris vere latitas:
 tibi se cor meum totum subicit,
@@ -973,7 +1007,7 @@ function pintarRezar() {
 
   // Oraciones: castellano y, debajo, el latín. El Ángelus (o el Regina Coeli en Pascua) va en Oraciones comunes.
   const pascual = esTiempoPascual(new Date());
-  const cuerpo = o => `${o.es ? `<div class="oracion" style="margin-top:8px">${formatoOracion(o.es)}</div>` : ''}${o.la ? `<div class="latin"><div class="muted" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 2px">Latín</div><div class="oracion" style="font-style:italic;color:var(--muted)">${formatoOracion(o.la)}</div></div>` : ''}`;
+  const cuerpo = o => `${o.es ? `<div class="oracion" style="margin-top:8px">${formatoOracion(o.es)}</div>` : ''}${!o.la ? '<p class="muted" style="font-size:13px;margin:10px 0 0">Oración compuesta en castellano: no tiene versión latina tradicional.</p>' : ''}${o.traduccion ? '<p class="muted" style="font-size:13px;margin:10px 0 0">Traducción al castellano preparada para el Kit; el original es el latín.</p>' : ''}${o.la ? `<div class="latin"><div class="muted" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 2px">Latín</div><div class="oracion" style="font-style:italic;color:var(--muted)">${formatoOracion(o.la)}</div></div>` : ''}`;
   let html = GRUPOS_ORACIONES.map(g => `<div class="card"><h2>${g.titulo}</h2>${(g.titulo === 'Oraciones comunes' ? [pascual ? 'regina' : 'angelus', ...g.ids] : g.ids).map(id => {
     const o = ORACIONES[id];
     return `<details class="item"><summary>${o.titulo}${id === 'regina' ? ' <span class="muted" style="font-weight:normal">(en lugar del Ángelus)</span>' : ''}</summary>${cuerpo(o)}</details>`;
