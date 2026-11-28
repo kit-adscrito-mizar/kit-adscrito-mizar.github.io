@@ -30,8 +30,8 @@ const AJUSTES = {
 };
 
 const PROPS = PropertiesService.getScriptProperties();
-const COL = { usuario: 0, nombre: 1, rol: 2, estado: 3, hash: 4, sal: 5, version: 6, debeCambiar: 7, creado: 8, ultimoAcceso: 9 };
-const CABECERA_USUARIOS = ['usuario', 'nombre', 'rol', 'estado', 'hash (no tocar)', 'sal (no tocar)', 'versión', 'debe cambiar contraseña', 'creado', 'último acceso'];
+const COL = { usuario: 0, nombre: 1, rol: 2, estado: 3, hash: 4, sal: 5, version: 6, debeCambiar: 7, creado: 8, ultimoAcceso: 9, invHash: 10, invCaduca: 11, comida: 12 };
+const CABECERA_USUARIOS = ['usuario', 'nombre', 'rol', 'estado', 'hash (no tocar)', 'sal (no tocar)', 'versión', 'debe cambiar contraseña', 'creado', 'último acceso', 'invitación (no tocar)', 'invitación caduca', 'pide comida'];
 
 /* ================== INSTALACIÓN ================== */
 
@@ -88,6 +88,10 @@ function hojaUsuarios_() {
     sh.getRange(1, 1, 1, CABECERA_USUARIOS.length).setValues([CABECERA_USUARIOS]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.hideColumns(COL.hash + 1, 2);
+  }
+  if (sh.getLastColumn() < CABECERA_USUARIOS.length) {
+    sh.getRange(1, 1, 1, CABECERA_USUARIOS.length).setValues([CABECERA_USUARIOS]).setFontWeight('bold');
+    sh.hideColumns(COL.invHash + 1, 1);
   }
   return sh;
 }
@@ -150,8 +154,16 @@ function verificar_(token) {
 }
 
 function perfil_(u) {
-  return { usuario: u.datos[COL.usuario], nombre: u.datos[COL.nombre], rol: u.datos[COL.rol], debeCambiar: u.datos[COL.debeCambiar] === 'sí' };
+  return { usuario: u.datos[COL.usuario], nombre: u.datos[COL.nombre], rol: u.datos[COL.rol],
+    debeCambiar: u.datos[COL.debeCambiar] === 'sí', comida: String(u.datos[COL.comida] || '').toLowerCase() === 'sí' };
 }
+function sha_(t) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t), Utilities.Charset.UTF_8)); }
+function hojaDe_(nombre, cabecera) {
+  const ss = hoja_(); let sh = ss.getSheetByName(nombre);
+  if (!sh) { sh = ss.insertSheet(nombre); sh.getRange(1, 1, 1, cabecera.length).setValues([cabecera]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+const hoyISO_ = () => Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
 
 function demasiadosIntentos_(usuario) {
   const c = CacheService.getScriptCache(); const k = 'fallos_' + normUsuario_(usuario);
@@ -169,13 +181,14 @@ function validarClave_(clave) {
 /* ---------- acciones ---------- */
 
 const ACCIONES = {
-  // Entrar. Si el usuario aún no tiene contraseña (administrador recién instalado), la que escriba queda como suya.
   entrar(p) {
     const usuario = normUsuario_(p.usuario);
     if (demasiadosIntentos_(usuario)) throw new Error('Demasiados intentos. Espera 15 minutos.');
     const u = buscarUsuario_(usuario);
     if (!u || u.datos[COL.estado] !== 'activo') { apuntarFallo_(usuario); throw new Error('Usuario o contraseña incorrectos.'); }
     if (!u.datos[COL.hash]) {
+      // Solo el administrador inicial puede estrenar su usuario sin invitación (instalación o reinicio)
+      if (normUsuario_(usuario) !== AJUSTES.ADMIN_INICIAL) throw new Error('Este usuario aún no está activado. Pide al director tu enlace de invitación.');
       if (!p.nueva) return { primeraVez: true };
       validarClave_(p.nueva);
       const sal = Utilities.getUuid();
@@ -186,6 +199,21 @@ const ACCIONES = {
     }
     escribir_(u.fila, { ultimoAcceso: fechaCorta_(new Date()) });
     return { token: crearToken_(u.datos[COL.usuario], u.datos[COL.version]), perfil: perfil_(u) };
+  },
+
+  // El adscrito abre su enlace de invitación y elige su contraseña
+  aceptarInvitacion(p) {
+    const usuario = normUsuario_(p.usuario);
+    if (demasiadosIntentos_(usuario)) throw new Error('Demasiados intentos. Espera 15 minutos.');
+    const u = buscarUsuario_(usuario);
+    const ok = u && u.datos[COL.estado] === 'activo' && u.datos[COL.invHash] && sha_(p.codigo) === u.datos[COL.invHash]
+      && Number(u.datos[COL.invCaduca] || 0) > Date.now();
+    if (!ok) { apuntarFallo_(usuario); throw new Error('Este enlace no es válido o ha caducado. Pide uno nuevo al director.'); }
+    validarClave_(p.nueva);
+    const sal = Utilities.getUuid(), version = Number(u.datos[COL.version] || 1) + 1;
+    escribir_(u.fila, { hash: hashClave_(p.nueva, sal), sal, version, debeCambiar: 'no', invHash: '', invCaduca: '', ultimoAcceso: fechaCorta_(new Date()) });
+    u.datos[COL.version] = version; u.datos[COL.debeCambiar] = 'no';
+    return { token: crearToken_(u.datos[COL.usuario], version), perfil: perfil_(u) };
   },
 
   cambiarClave(p, u) {
@@ -200,24 +228,76 @@ const ACCIONES = {
   datos(p, u) {
     let desde = new Date();
     if (/^\d{4}-\d{2}-\d{2}$/.test(p.hoy || '')) { const [y, m, d] = p.hoy.split('-').map(Number); desde = new Date(y, m - 1, d, 12); }
-    return { perfil: perfil_(u), contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde) };
+    try { apuntarUso_(u.datos[COL.usuario], p.uso); } catch (e) { }
+    escribir_(u.fila, { ultimoAcceso: fechaCorta_(new Date()) });
+    return { perfil: perfil_(u), contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde),
+      evangelio: evangelio_(), intenciones: intenciones_(u) };
   },
 
-  // Efemérides de una semana a partir de una fecha (para ir a otros días)
   efemerides(p) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.desde || '')) throw new Error('Fecha no válida');
     const [y, m, d] = p.desde.split('-').map(Number);
     return { efemerides: efemerides_(new Date(y, m - 1, d, 12)) };
   },
 
+  /* --- intenciones para encomendar --- */
+  intenciones(p, u) { return { intenciones: intenciones_(u) }; },
+  crearIntencion(p, u) {
+    const texto = String(p.texto || '').trim().slice(0, 300);
+    if (texto.length < 3) throw new Error('Escribe la intención.');
+    const plazo = ['hoy', 'semana', 'mes'].indexOf(p.plazo) >= 0 ? p.plazo : 'semana';
+    const fin = new Date();
+    if (plazo === 'hoy') { const f = hoyISO_().split('-').map(Number); fin.setTime(new Date(f[0], f[1] - 1, f[2], 23, 59, 59).getTime()); }
+    else fin.setDate(fin.getDate() + (plazo === 'semana' ? 7 : 30));
+    hojaDe_('Intenciones', CAB_INT_).appendRow([Utilities.getUuid().slice(0, 8), new Date().toISOString(), u.datos[COL.usuario], p.anonima ? 'sí' : 'no', texto, plazo, fin.toISOString(), '']);
+    return { intenciones: intenciones_(u) };
+  },
+  rezarIntencion(p, u) {
+    const sh = hojaDe_('Intenciones', CAB_INT_), f = filaIntencion_(sh, p.id); if (!f) throw new Error('Esa intención ya no está.');
+    const yo = u.datos[COL.usuario], lista = String(sh.getRange(f, 8).getValue() || '').split(',').filter(Boolean);
+    const i = lista.indexOf(yo); if (i >= 0) lista.splice(i, 1); else lista.push(yo);
+    sh.getRange(f, 8).setValue(lista.join(','));
+    return { intenciones: intenciones_(u) };
+  },
+  borrarIntencion(p, u) {
+    const sh = hojaDe_('Intenciones', CAB_INT_), f = filaIntencion_(sh, p.id); if (!f) return { intenciones: intenciones_(u) };
+    if (sh.getRange(f, 3).getValue() !== u.datos[COL.usuario] && u.datos[COL.rol] !== 'admin') throw new Error('Solo puede quitarla quien la puso.');
+    sh.deleteRow(f);
+    return { intenciones: intenciones_(u) };
+  },
+
+  /* --- copia de seguridad cifrada (el servidor solo guarda texto cifrado con el PIN del usuario) --- */
+  guardarCopia(p, u) {
+    const t = String(p.cifrado || '');
+    if (!t || t.length > 2000000) throw new Error('Copia no válida.');
+    const sh = hojaDe_('Copias', ['usuario', 'actualizada', 'datos cifrados →']);
+    const partes = t.match(/[\s\S]{1,45000}/g);
+    const f = filaUsuario_(sh, u.datos[COL.usuario]) || sh.getLastRow() + 1;
+    sh.getRange(f, 1, 1, Math.max(sh.getLastColumn(), partes.length + 2)).clearContent();
+    sh.getRange(f, 1, 1, partes.length + 2).setValues([[u.datos[COL.usuario], new Date().toISOString()].concat(partes)]);
+    return { fecha: new Date().toISOString() };
+  },
+  leerCopia(p, u) {
+    const sh = hojaDe_('Copias', ['usuario', 'actualizada', 'datos cifrados →']), f = filaUsuario_(sh, u.datos[COL.usuario]);
+    if (!f) return { cifrado: null };
+    const fila = sh.getRange(f, 1, 1, sh.getLastColumn()).getValues()[0];
+    return { cifrado: fila.slice(2).join(''), fecha: fila[1] };
+  },
+  borrarCopia(p, u) {
+    const sh = hojaDe_('Copias', ['usuario', 'actualizada', 'datos cifrados →']), f = filaUsuario_(sh, u.datos[COL.usuario]);
+    if (f) sh.deleteRow(f);
+    return {};
+  },
+
   /* --- solo administrador --- */
   listarUsuarios(p, u) {
     soloAdmin_(u);
     const sh = hojaUsuarios_(); const n = sh.getLastRow() - 1;
-    const filas = n > 0 ? sh.getRange(2, 1, n, CABECERA_USUARIOS.length).getDisplayValues() : [];
+    const filas = n > 0 ? sh.getRange(2, 1, n, CABECERA_USUARIOS.length).getValues() : [];
     return { usuarios: filas.filter(f => f[COL.usuario]).map(f => ({
       usuario: f[COL.usuario], nombre: f[COL.nombre], rol: f[COL.rol], estado: f[COL.estado],
-      debeCambiar: f[COL.debeCambiar] === 'sí', ultimoAcceso: f[COL.ultimoAcceso] })) };
+      activado: !!f[COL.hash], invitacionPendiente: !!f[COL.invHash] && Number(f[COL.invCaduca] || 0) > Date.now(),
+      comida: String(f[COL.comida] || '').toLowerCase() === 'sí', ultimoAcceso: fechaTexto_(f[COL.ultimoAcceso]) })) };
   },
 
   crearUsuario(p, u) {
@@ -225,24 +305,28 @@ const ACCIONES = {
     const usuario = normUsuario_(p.usuario);
     if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) throw new Error('El usuario solo puede llevar letras sin tildes, números, punto o guion (3 a 30).');
     if (buscarUsuario_(usuario)) throw new Error('Ya existe el usuario "' + usuario + '".');
-    validarClave_(p.clave);
-    const sal = Utilities.getUuid();
     const rol = p.rol === 'admin' ? 'admin' : 'adscrito';
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
-      hojaUsuarios_().appendRow([usuario, String(p.nombre || '').trim(), rol, 'activo', hashClave_(p.clave, sal), sal, 1, 'sí', fechaCorta_(new Date()), '']);
+      hojaUsuarios_().appendRow([usuario, String(p.nombre || '').trim(), rol, 'activo', '', '', 1, 'no', fechaCorta_(new Date()), '', '', '', p.comida ? 'sí' : 'no']);
     } finally { lock.releaseLock(); }
-    return { ok: true };
+    return ACCIONES.invitar({ usuario }, u);
   },
 
-  // Pone una contraseña provisional (el adscrito la cambiará al entrar) y cierra sus sesiones abiertas
-  reiniciarClave(p, u) {
+  // Genera un enlace de invitación (vale 14 días). Al usarlo, el adscrito elige su contraseña.
+  invitar(p, u) {
     soloAdmin_(u);
     const v = buscarUsuario_(p.usuario); if (!v) throw new Error('No existe ese usuario.');
-    validarClave_(p.clave);
-    const sal = Utilities.getUuid();
-    escribir_(v.fila, { hash: hashClave_(p.clave, sal), sal, version: Number(v.datos[COL.version]) + 1, debeCambiar: 'sí' });
-    return { ok: true };
+    const codigo = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    escribir_(v.fila, { invHash: sha_(codigo), invCaduca: Date.now() + 14 * 86400000 });
+    return { usuario: v.datos[COL.usuario], nombre: v.datos[COL.nombre], codigo };
+  },
+
+  cambiarComida(p, u) {
+    soloAdmin_(u);
+    const v = buscarUsuario_(p.usuario); if (!v) throw new Error('No existe ese usuario.');
+    escribir_(v.fila, { comida: p.valor ? 'sí' : 'no' });
+    return {};
   },
 
   cambiarEstado(p, u) {
@@ -250,9 +334,85 @@ const ACCIONES = {
     const v = buscarUsuario_(p.usuario); if (!v) throw new Error('No existe ese usuario.');
     if (normUsuario_(p.usuario) === normUsuario_(u.datos[COL.usuario])) throw new Error('No puedes darte de baja a ti mismo.');
     escribir_(v.fila, { estado: p.activo ? 'activo' : 'baja', version: Number(v.datos[COL.version]) + 1 });
-    return { ok: true };
+    return {};
+  },
+
+  estadisticas(p, u) {
+    soloAdmin_(u);
+    const sh = hojaDe_('Uso', CAB_USO_), n = sh.getLastRow() - 1;
+    const filas = n > 0 ? sh.getRange(2, 1, n, CAB_USO_.length).getValues() : [];
+    const hoy = new Date(hoyISO_() + 'T12:00:00'), dias = d => Math.round((hoy - new Date(String(d) + 'T12:00:00')) / 86400000);
+    const porUsuario = {}, secciones = {}, porDia = {};
+    filas.forEach(f => {
+      const fecha = typeof f[0] === 'string' ? f[0] : Utilities.formatDate(f[0], 'Europe/Madrid', 'yyyy-MM-dd');
+      const hace = dias(fecha); if (hace > 30) return;
+      const x = porUsuario[f[1]] = porUsuario[f[1]] || { aperturas30: 0, dias30: 0, dias7: 0 };
+      x.aperturas30 += Number(f[2] || 0); x.dias30++; if (hace < 7) x.dias7++;
+      if (hace < 14) porDia[fecha] = (porDia[fecha] || 0) + 1;
+      CAB_USO_.slice(3).forEach((s, i) => secciones[s] = (secciones[s] || 0) + Number(f[3 + i] || 0));
+    });
+    return { porUsuario, secciones, porDia };
   }
 };
+
+/* ---------- uso, intenciones y utilidades ---------- */
+const CAB_USO_ = ['fecha', 'usuario', 'aperturas', 'hoy', 'rezar', 'formacion', 'notas', 'mas', 'rosario', 'charla'];
+function apuntarUso_(usuario, uso) {
+  const sh = hojaDe_('Uso', CAB_USO_), fecha = hoyISO_();
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const n = sh.getLastRow() - 1, desde = Math.max(2, sh.getLastRow() - 300);
+    const filas = n > 0 ? sh.getRange(desde, 1, sh.getLastRow() - desde + 1, CAB_USO_.length).getValues() : [];
+    let f = -1;
+    filas.forEach((r, i) => { const d = typeof r[0] === 'string' ? r[0] : Utilities.formatDate(r[0], 'Europe/Madrid', 'yyyy-MM-dd'); if (d === fecha && r[1] === usuario) f = i; });
+    const fila = f >= 0 ? filas[f] : [fecha, usuario, 0].concat(CAB_USO_.slice(3).map(() => 0));
+    fila[0] = fecha; fila[2] = Number(fila[2] || 0) + 1;
+    CAB_USO_.slice(3).forEach((s, i) => { fila[3 + i] = Number(fila[3 + i] || 0) + Math.min(50, Number((uso || {})[s] || 0)); });
+    if (f >= 0) sh.getRange(desde + f, 1, 1, CAB_USO_.length).setValues([fila]);
+    else { sh.appendRow(fila); sh.getRange(sh.getLastRow(), 1).setNumberFormat('@').setValue(fecha); }
+  } finally { lock.releaseLock(); }
+}
+const CAB_INT_ = ['id', 'creada', 'usuario', 'anónima', 'intención', 'plazo', 'caduca', 'rezan'];
+function filaIntencion_(sh, id) { const n = sh.getLastRow() - 1; if (n < 1) return 0; const ids = sh.getRange(2, 1, n, 1).getValues(); for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2; return 0; }
+function filaUsuario_(sh, usuario) { const n = sh.getLastRow() - 1; if (n < 1) return 0; const us = sh.getRange(2, 1, n, 1).getValues(); for (let i = 0; i < us.length; i++) if (us[i][0] === usuario) return i + 2; return 0; }
+function intenciones_(u) {
+  const sh = hojaDe_('Intenciones', CAB_INT_), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  const filas = sh.getRange(2, 1, n, CAB_INT_.length).getValues(), ahora = Date.now(), yo = u.datos[COL.usuario];
+  const nombres = {}; const su = hojaUsuarios_(); if (su.getLastRow() > 1) su.getRange(2, 1, su.getLastRow() - 1, 2).getValues().forEach(r => nombres[r[0]] = r[1] || r[0]);
+  // Limpia las caducadas (de abajo arriba)
+  for (let i = filas.length - 1; i >= 0; i--) if (new Date(filas[i][6]).getTime() < ahora - 86400000) sh.deleteRow(i + 2);
+  return filas.filter(f => new Date(f[6]).getTime() >= ahora).map(f => {
+    const rezan = String(f[7] || '').split(',').filter(Boolean);
+    return { id: String(f[0]), texto: f[4], plazo: f[5], creada: f[1], autor: f[3] === 'sí' ? '' : (nombres[f[2]] || f[2]),
+      mia: f[2] === yo, rezan: rezan.length, yoRezo: rezan.indexOf(yo) >= 0 };
+  }).reverse();
+}
+function fechaTexto_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Europe/Madrid', 'dd/MM/yyyy') : String(v || ''); }
+
+/* ---------- Evangelio del día (opusdei.org) ---------- */
+function evangelio_() {
+  const c = CacheService.getScriptCache(), k = 'evangelio_' + hoyISO_(), g = c.get(k);
+  if (g) return JSON.parse(g);
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const hoy = DIAS[Number(Utilities.formatDate(new Date(), 'Europe/Madrid', 'u')) % 7];
+  let res = null;
+  ['https://opusdei.org/es-es/gospel/lastarticles.xml', 'https://opusdei.org/es/gospel/lastarticles.xml', 'https://opusdei.org/es-es/lastarticles.xml'].some(feed => {
+    try {
+      const r = UrlFetchApp.fetch(feed, { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) return false;
+      const items = r.getContentText().split(/<(?:item|entry)[\s>]/i).slice(1).map(it => {
+        const lk = it.match(/<link[^>]*href="([^"]+)"/i);
+        return { titulo: limpiar_(sacar_(it, 'title')), url: (lk ? lk[1] : limpiar_(sacar_(it, 'link'))).trim(),
+          fecha: new Date(sacar_(it, 'published') || sacar_(it, 'pubDate') || sacar_(it, 'updated')) };
+      }).filter(x => /\/gospel\//.test(x.url) && (Date.now() - x.fecha) < 9 * 86400000);
+      const delDia = items.find(x => x.titulo.toLowerCase().indexOf('del ' + hoy) >= 0);
+      if (delDia) { res = { titulo: delDia.titulo, url: delDia.url }; return true; }
+    } catch (e) { }
+    return false;
+  });
+  c.put(k, JSON.stringify(res), 3 * 3600);
+  return res;
+}
 
 function soloAdmin_(u) { if (u.datos[COL.rol] !== 'admin') throw new Error('Solo el administrador puede hacer esto.'); }
 
@@ -265,7 +425,7 @@ function doPost(e) {
   if (!fn) return json_({ ok: false, error: 'Acción desconocida' });
   try {
     let u = null;
-    if (p.accion !== 'entrar') u = verificar_(p.token);
+    if (p.accion !== 'entrar' && p.accion !== 'aceptarInvitacion') u = verificar_(p.token);
     return json_(Object.assign({ ok: true }, fn(p, u)));
   } catch (err) {
     const m = String(err && err.message || err);

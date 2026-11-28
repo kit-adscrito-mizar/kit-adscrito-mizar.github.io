@@ -127,6 +127,36 @@ body.oscuro .ef-ver{color:var(--gold)}
 .ef-art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .ef-art .ef-t{margin:4px 0 8px;font-size:20px}
 .ef-p{margin:0 0 8px;font-size:16px;line-height:1.55}
+.seg{overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;white-space:nowrap;padding:8px 10px}
+.mini{font-size:13px;padding:7px 10px;border-radius:8px}
+.ev-card{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
+.ev-card .ic{font-size:30px}
+.ev-card b{display:block;font-size:16px}
+.int{padding:10px 0;border-top:1px solid var(--line)}
+.int:first-child{border-top:0}
+.int .tx{font-size:16px}
+.int .pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}
+.int .rezo{border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.int .rezo.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.plazo{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-right:6px}
+.como{display:flex;gap:6px;margin:8px 0}
+.como button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;cursor:pointer}
+.como button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ros-m{display:flex;gap:12px;align-items:flex-start}
+.ros-m .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px}
+.cuentas{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0 6px}
+.cuenta{width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.cuenta.on{background:var(--gold)}
+.pulsador{width:100%;border:0;border-radius:14px;background:var(--gold-soft);color:var(--ink);padding:22px 10px;font:inherit;font-size:18px;cursor:pointer;margin-top:6px}
+.pulsador small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.tabla{width:100%;border-collapse:collapse;font-size:14px}
+.tabla th,.tabla td{text-align:left;padding:7px 4px;border-top:1px solid var(--line)}
+.tabla th{font-size:12px;color:var(--muted);font-weight:600;border-top:0}
+.barra{height:8px;border-radius:4px;background:var(--gold)}
+.ch-sec h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+.ch-nota{white-space:pre-wrap;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0}
 .preces-pdf{width:100%;height:72vh;border:0;border-radius:10px;background:#fff}
 .lista-edit .del{flex:none;width:40px;background:none;border:1px solid var(--line);border-radius:10px;height:42px;color:var(--red);cursor:pointer;font-size:18px}
 </style>
@@ -163,7 +193,24 @@ body.oscuro .ef-ver{color:var(--gold)}
   <section id="v-hoy">
     <div id="avisoCentro" class="aviso oculto"></div>
 
+    <div id="evCard"></div>
+
     <div id="efCard"></div>
+
+    <div class="card" id="propCard"></div>
+
+    <div class="card" id="intCard">
+      <h2>Para encomendar</h2>
+      <div id="intLista"><p class="muted">Cargando…</p></div>
+      <details id="intNueva" style="margin-top:8px">
+        <summary>+ Pedir oraciones por una intención</summary>
+        <textarea id="intTexto" maxlength="300" placeholder="Por ejemplo: por la salud de mi abuelo; por un examen; por un amigo…" style="min-height:70px;margin-top:8px"></textarea>
+        <label>¿Hasta cuándo?</label>
+        <div class="seg" id="intPlazo" style="margin-bottom:8px"><button data-p="hoy">Para hoy</button><button data-p="semana" class="on">Esta semana</button><button data-p="mes">Este mes</button></div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="intAnonima" style="width:auto">Sin poner mi nombre</label>
+        <div style="margin-top:10px"><button class="btn" id="btnIntencion">Publicar</button></div>
+      </details>
+    </div>
 
     <div class="card">
       <h2>Plan de vida de hoy</h2>
@@ -171,7 +218,7 @@ body.oscuro .ef-ver{color:var(--gold)}
       <p class="muted" style="margin:10px 0 0">Solo para ayudarte a acordarte. Se guarda en tu móvil y se reinicia cada día.</p>
     </div>
 
-    <div class="card">
+    <div class="card oculto" id="cardComidas">
       <h2>Comidas</h2>
       <p class="muted" style="margin-top:0">Pide la comida en el Libro de comidas de Mizar, con tu usuario de siempre.</p>
       <a class="btn full" id="btnComidas" target="_blank" rel="noopener">🍽️ Pedir comida</a>
@@ -190,11 +237,19 @@ body.oscuro .ef-ver{color:var(--gold)}
     <div id="efLista"></div>
   </section>
 
+  <!-- ================= PREPARAR LA CHARLA (desde Formación) ================= -->
+  <section id="v-charla" class="oculto">
+    <p style="margin:0 0 8px"><button class="link" id="chVolver">← Formación</button></p>
+    <div id="chCandado"></div>
+    <div id="chCuerpo"></div>
+  </section>
+
   <!-- ================= REZAR ================= -->
   <section id="v-rezar" class="oculto">
     <div class="seg" id="segRezar">
       <button data-s="preces" class="on">Preces</button>
       <button data-s="oraciones">Oraciones</button>
+      <button data-s="rosario">Rosario</button>
       <button data-s="confesion">Confesión</button>
       <button data-s="padre">Del Padre<span class="badge oculto" id="badgePadreSeg" style="position:static;margin-left:4px"></span></button>
     </div>
@@ -205,6 +260,11 @@ body.oscuro .ef-ver{color:var(--gold)}
 
     <div id="r-oraciones" class="oculto">
       <div id="oracionesLista"></div>
+    </div>
+
+    <div id="r-rosario" class="oculto">
+      <div class="seg" id="rosMisterios" style="margin-bottom:10px"></div>
+      <div id="rosCuerpo"></div>
     </div>
 
     <div id="r-confesion" class="oculto">
@@ -245,6 +305,8 @@ body.oscuro .ef-ver{color:var(--gold)}
       </details>
     </div>
 
+    <button class="btn full" id="btnPrepararCharla" style="margin-bottom:14px">🗒️ Preparar la charla fraterna</button>
+
     <div id="formacionCandado"></div>
     <div id="formacionNotas">
       <div class="semana-nav">
@@ -252,6 +314,7 @@ body.oscuro .ef-ver{color:var(--gold)}
         <div class="t"><div id="semTitulo"></div><div class="muted" id="semSub"></div></div>
         <button id="semSig" aria-label="Semana siguiente">›</button>
       </div>
+      <div class="aviso" style="font-size:14.5px">Apunta solo las ideas que te den luces o que te puedan servir para tu oración personal. No hace falta resumir todo lo que se dijo.</div>
       <div class="card" id="mediosNotas"></div>
       <p class="muted">Tus notas se guardan solo en este móvil. Nadie más puede verlas.</p>
     </div>
@@ -261,6 +324,10 @@ body.oscuro .ef-ver{color:var(--gold)}
   <section id="v-notas" class="oculto">
     <div id="notasCandado"></div>
     <div id="notasCuerpo">
+      <div class="card oculto" id="pendCard">
+        <h2>Para mi próxima oración</h2>
+        <div id="pendLista"></div>
+      </div>
       <div class="card">
         <h2>Mi oración</h2>
         <textarea id="notaNueva" placeholder="Lo que el Señor te ha dicho hoy, un propósito, una luz…"></textarea>
@@ -302,6 +369,7 @@ body.oscuro .ef-ver{color:var(--gold)}
         <button class="btn sec" id="btnExportar">Descargar copia</button>
         <label class="btn sec" style="margin:0;color:var(--ink)">Restaurar<input type="file" id="fileImportar" accept=".json,application/json" class="oculto"></label>
       </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px" id="copiaServidor"></div>
     </div>
 
     <div class="card">
@@ -315,16 +383,22 @@ body.oscuro .ef-ver{color:var(--gold)}
 
     <div class="card oculto" id="cardAdmin">
       <h2>Usuarios (administrador)</h2>
-      <details>
+      <details id="detCrear">
         <summary>+ Crear usuario</summary>
         <label>Nombre</label><input id="nuNombre" placeholder="Ej.: Pablo García">
         <label>Usuario</label><input id="nuUsuario" autocapitalize="none" autocomplete="off" placeholder="Ej.: pablo.garcia">
-        <label>Contraseña provisional</label><input id="nuClave" autocomplete="off" placeholder="Mínimo 6 caracteres">
-        <p class="muted">Al entrar por primera vez, la app le pedirá que la cambie por una suya.</p>
-        <label><input type="checkbox" id="nuAdmin" style="width:auto;margin-right:6px">También administrador</label>
+        <p class="muted">Al crearlo te doy su enlace de invitación: lo abre, elige su contraseña y ya está dentro.</p>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="nuComida" style="width:auto">Puede pedir comida</label>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="nuAdmin" style="width:auto">También administrador</label>
         <div style="margin-top:10px"><button class="btn" id="btnCrearUsuario">Crear usuario</button></div>
       </details>
+      <div id="invPanel"></div>
       <div id="listaUsuarios" style="margin-top:10px"><p class="muted">Cargando…</p></div>
+    </div>
+
+    <div class="card oculto" id="cardUso">
+      <h2>Uso de la app (últimos 30 días)</h2>
+      <div id="usoDatos"><p class="muted">Cargando…</p></div>
     </div>
 
     <div class="card">
@@ -633,6 +707,7 @@ const GRUPOS_ORACIONES = [
   { titulo: 'Difuntos', ids: ['difuntos'] }
 ];
 const URL_DEVOCIONARIO = 'https://opusdei.org/es/prayers/?pb1=es&pb2=latin';
+const URL_EVANGELIO = 'https://opusdei.org/es-es/page/evangelio-diario/';
 const URL_PRECES = 'https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf';
 
 /* =========================================================
@@ -687,8 +762,9 @@ const Notas = {
   clave: null,      // CryptoKey cuando está desbloqueado con PIN
   tienePin() { return !!LS.get('notasCifradas', null); },
   bloqueado() { return this.tienePin() && !this.datos; },
-  vacio() { return { formacion: {}, oracion: [] }; },
-  cargarSinPin() { if (!this.tienePin()) this.datos = LS.get('notas', null) || this.vacio(); },
+  vacio() { return { formacion: {}, oracion: [], propositos: {}, pendientes: [] }; },
+  completar() { if (this.datos) { const v = this.vacio(); Object.keys(v).forEach(k => { if (this.datos[k] == null) this.datos[k] = v[k]; }); } },
+  cargarSinPin() { if (!this.tienePin()) this.datos = LS.get('notas', null) || this.vacio(); this.completar(); },
   async derivar(pin, sal) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 200000, hash: 'SHA-256' }, base,
@@ -701,7 +777,7 @@ const Notas = {
     const key = await this.derivar(pin, this.unb64(c.sal));
     try {
       const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: this.unb64(c.iv) }, key, this.unb64(c.datos));
-      this.datos = JSON.parse(new TextDecoder().decode(plano)); this.clave = key; return true;
+      this.datos = JSON.parse(new TextDecoder().decode(plano)); this.clave = key; this.completar(); return true;
     } catch (e) { return false; }
   },
   bloquear() { if (this.tienePin()) { this.datos = null; this.clave = null; } },
@@ -715,6 +791,7 @@ const Notas = {
     } else {
       LS.set('notas', this.datos);
     }
+    if (typeof programarCopia === 'function') programarCopia();
   },
   async ponerPin(pin) {
     const sal = crypto.getRandomValues(new Uint8Array(16));
@@ -779,7 +856,9 @@ let SERV = LS.get('cache', null); // última respuesta guardada para poder usarl
 async function actualizar() {
   if (!SESION) return;
   try {
-    const j = await api('datos', { hoy: ymd(new Date()) });
+    const uso = LS.get('uso', {});
+    const j = await api('datos', { hoy: ymd(new Date()), uso });
+    LS.del('uso');
     SERV = j; LS.set('cache', j);
     if (j.perfil) { SESION.perfil = j.perfil; LS.set('sesion', SESION); }
   } catch (e) {
@@ -790,19 +869,27 @@ async function actualizar() {
 }
 
 /* ---------- Entrar ---------- */
-let modoLogin = 'entrar'; // 'entrar' | 'primera' | 'cambiar'
+let modoLogin = 'entrar'; // 'entrar' | 'primera' | 'cambiar' | 'invitacion'
+// Enlace de invitación: .../#inv=usuario.codigo
+let INVITACION = null;
+(function leerInvitacion() {
+  const m = location.hash.match(/inv=([a-z0-9._-]+)\.([A-Za-z0-9]+)/);
+  if (m) { INVITACION = { usuario: m[1], codigo: m[2] }; history.replaceState(null, '', location.pathname + location.search); }
+})();
 function mostrarLogin(modo = 'entrar') {
   modoLogin = modo;
   $('#login').classList.remove('oculto'); $('main').classList.add('oculto'); $('#tabs').classList.add('oculto');
   const p2 = modo !== 'entrar';
-  $('#lgPaso1').classList.toggle('oculto', modo === 'cambiar');
+  $('#lgPaso1').classList.toggle('oculto', modo === 'cambiar' || modo === 'invitacion');
   $('#lgPaso2').classList.toggle('oculto', !p2);
   $('#lgClave').classList.toggle('oculto', modo === 'primera');
   $('#lgClave').previousElementSibling.classList.toggle('oculto', modo === 'primera');
   $('#loginTitulo').textContent = modo === 'entrar' ? 'Entrar' : 'Elige tu contraseña';
-  $('#lgExplica').textContent = modo === 'primera'
-    ? 'Es la primera vez que entras con este usuario. Elige tu contraseña (mínimo 6 caracteres).'
+  $('#lgExplica').innerHTML = modo === 'invitacion'
+    ? `¡Bienvenido! Tu usuario es <b>${esc(INVITACION.usuario)}</b>. Elige tu contraseña (mínimo 6 caracteres) y guárdala bien.`
+    : modo === 'primera' ? 'Es la primera vez que entras con este usuario. Elige tu contraseña (mínimo 6 caracteres).'
     : 'Tienes una contraseña provisional. Elige una tuya (mínimo 6 caracteres).';
+  if (modo === 'invitacion') $('#lgUsuario').value = INVITACION.usuario;
   $('#btnEntrar').textContent = modo === 'entrar' ? 'Entrar' : 'Guardar y entrar';
   $('#lgError').textContent = '';
 }
@@ -825,10 +912,12 @@ $('#formLogin').onsubmit = async e => {
       const n1 = $('#lgNueva').value, n2 = $('#lgNueva2').value;
       if (n1.length < 6) throw new Error('Mínimo 6 caracteres.');
       if (n1 !== n2) throw new Error('Las contraseñas no coinciden.');
-      const j = modoLogin === 'primera'
+      const j = modoLogin === 'invitacion'
+        ? await api('aceptarInvitacion', { usuario: INVITACION.usuario, codigo: INVITACION.codigo, nueva: n1 })
+        : modoLogin === 'primera'
         ? await api('entrar', { usuario, nueva: n1 })
         : await api('cambiarClave', { actual: claveProvisional, nueva: n1 });
-      SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION); claveProvisional = '';
+      SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION); claveProvisional = ''; INVITACION = null;
     }
     $('#lgClave').value = $('#lgNueva').value = $('#lgNueva2').value = '';
     ocultarLogin(); irA('hoy'); actualizar();
@@ -847,8 +936,9 @@ function cerrarSesion(caducada) {
    PANTALLAS
    ========================================================= */
 let vista = 'hoy';
+function contarUso(s) { const u = LS.get('uso', {}); u[s] = (u[s] || 0) + 1; LS.set('uso', u); }
 function irA(v) {
-  vista = v;
+  vista = v; contarUso(v);
   $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-' + v));
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
@@ -869,6 +959,8 @@ function pintarHoy() {
   const hoy = new Date();
   $('#cabFecha').textContent = fechaLarga(hoy).replace(/^./, m => m.toUpperCase());
   $('#btnComidas').href = CONFIG.urlComidas;
+  $('#cardComidas').classList.toggle('oculto', !(SESION && SESION.perfil && SESION.perfil.comida));
+  pintarEvangelio(); pintarProposito(); pintarIntenciones();
 
   const aviso = SERV && SERV.contenido && SERV.contenido.aviso_del_centro;
   $('#avisoCentro').classList.toggle('oculto', !aviso);
@@ -948,8 +1040,10 @@ async function pintarEfem() {
     const k = f + '|' + i, ab = efAbiertas.has(k), ex = extracto(it.x);
     return `<article class="ef-art">${it.a ? `<div class="ef-y"><b>${it.a}</b><span class="muted">${esc(haceAnios(it.a, f))}</span></div>` : ''}
       <h3 class="ef-t">${esc(it.t)}</h3>${!it.x ? '' : ab ? parrafos(it.x) : `<p class="ef-p">${esc(ex.txt)}</p>`}
-      ${ex.corto ? `<button class="btn sec" data-k="${esc(k)}">${ab ? 'Leer menos ▴' : 'Leer más ▾'}</button>` : ''}</article>`;
+      <div class="fila" style="flex-wrap:wrap">${ex.corto ? `<button class="btn sec" style="flex:none" data-k="${esc(k)}">${ab ? 'Leer menos ▴' : 'Leer más ▾'}</button>` : ''}
+      <button class="btn sec" style="flex:none" data-llevar="${i}">→ A mi oración</button></div></article>`;
   }).join('');
+  $$('#efLista [data-llevar]').forEach(b => b.onclick = () => { const it = l[+b.dataset.llevar]; llevarAOracion(`Efeméride · ${it.a ? it.a + ' · ' : ''}${it.t}`, extracto(it.x, 400).txt); });
   $$('#efLista [data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; efAbiertas.has(k) ? efAbiertas.delete(k) : efAbiertas.add(k); pintarEfem(); });
 }
 const moverDia = n => { const d = new Date(efFecha + 'T12:00:00'); d.setDate(d.getDate() + n); efFecha = ymd(d); pintarEfem(); };
@@ -994,7 +1088,8 @@ $$('#segRezar button').forEach(b => b.onclick = () => { subRezar = b.dataset.s; 
 
 function pintarRezar() {
   $$('#segRezar button').forEach(b => b.classList.toggle('on', b.dataset.s === subRezar));
-  ['preces', 'oraciones', 'confesion', 'padre'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
+  ['preces', 'oraciones', 'rosario', 'confesion', 'padre'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
+  if (subRezar === 'rosario') { pintarRosario(); contarUso('rosario'); }
   if (subRezar === 'padre') pintarPadre(); else pintarBadgePadre();
 
   // Preces: el PDF oficial (latín y castellano) incrustado
@@ -1041,8 +1136,14 @@ function pintarFormacion() {
   const hoyDia = DIAS[new Date().getDay()];
   $('#mediosNotas').innerHTML = medios.map((m, i) => `<div class="medio ${esEsta && m.dia === hoyDia ? 'hoy' : ''}">
       <div class="cab"><h3 style="margin:0 0 6px">${esc(m.nombre)}</h3><span class="dia">${m.dia ? (esEsta && m.dia === hoyDia ? 'Hoy' : m.dia) : ''}</span></div>
-      <textarea data-m="${esc(m.nombre)}" placeholder="Ideas, luces, propósitos…">${esc(sem[m.nombre] || '')}</textarea>
-      <div class="guardado" id="g${i}"></div></div>`).join('');
+      <textarea data-m="${esc(m.nombre)}" placeholder="Lo que te ha dado luz o te puede servir para tu oración…">${esc(sem[m.nombre] || '')}</textarea>
+      <div class="fila" style="justify-content:space-between"><div class="guardado" id="g${i}" style="flex:none"></div>
+      <button class="link" style="flex:none;font-size:14px" data-llevar="${i}">→ A mi oración</button></div></div>`).join('');
+  $$('#mediosNotas [data-llevar]').forEach(b => b.onclick = () => {
+    const m = medios[+b.dataset.llevar], t = (sem[m.nombre] || '').trim();
+    if (!t) return toast('Escribe primero la idea');
+    llevarAOracion(`${m.nombre} · semana del ${lunesVista.getDate()} de ${MESES[lunesVista.getMonth()]}`, t);
+  });
   const guardar = debounce(async () => { await Notas.guardar(); }, 600);
   $$('#mediosNotas textarea').forEach((ta, i) => ta.oninput = () => {
     sem[ta.dataset.m] = ta.value; if (!ta.value) delete sem[ta.dataset.m];
@@ -1055,6 +1156,7 @@ function pintarNotas() {
   if (Notas.bloqueado()) { $('#notasCuerpo').classList.add('oculto'); pintarCandado($('#notasCandado'), pintarNotas); return; }
   $('#notasCandado').innerHTML = ''; $('#notasCuerpo').classList.remove('oculto');
   Notas.cargarSinPin();
+  pintarPendientes();
   pintarListaNotas();
 }
 function pintarListaNotas() {
@@ -1088,6 +1190,212 @@ $('#btnGuardarNota').onclick = async () => {
   await Notas.guardar(); $('#notaNueva').value = ''; toast('Guardada'); pintarListaNotas();
 };
 
+
+/* =========================================================
+   LLEVAR A LA ORACIÓN
+   ========================================================= */
+function llevarAOracion(origen, texto) {
+  if (Notas.bloqueado()) return toast('Abre primero tus notas con tu PIN (Mi oración)');
+  Notas.cargarSinPin();
+  Notas.datos.pendientes.push({ id: Date.now(), fecha: new Date().toISOString(), origen, texto: String(texto || '').slice(0, 2000) });
+  Notas.guardar(); toast('Guardado para tu próxima oración');
+}
+function pintarPendientes() {
+  const l = Notas.datos.pendientes || [];
+  $('#pendCard').classList.toggle('oculto', !l.length);
+  $('#pendLista').innerHTML = l.map(p => `<div class="nota"><div class="f"><span>${esc(p.origen)}</span></div>
+    <div class="x">${esc(p.texto)}</div>
+    <div class="fila" style="margin-top:6px"><button class="btn sec mini" data-escribir="${p.id}">Escribir sobre esto</button><button class="btn sec mini" data-hecho="${p.id}">Hecho ✓</button></div></div>`).join('');
+  $$('#pendLista [data-hecho]').forEach(b => b.onclick = async () => { Notas.datos.pendientes = Notas.datos.pendientes.filter(p => String(p.id) !== b.dataset.hecho); await Notas.guardar(); pintarPendientes(); });
+  $$('#pendLista [data-escribir]').forEach(b => b.onclick = () => {
+    const p = Notas.datos.pendientes.find(x => String(x.id) === b.dataset.escribir);
+    const ta = $('#notaNueva'); ta.value = (ta.value ? ta.value + '\n\n' : '') + `Sobre: ${p.origen}\n`; ta.focus(); ta.scrollIntoView({ block: 'center' });
+  });
+}
+
+/* =========================================================
+   EVANGELIO DEL DÍA
+   ========================================================= */
+function pintarEvangelio() {
+  const ev = SERV && SERV.evangelio;
+  $('#evCard').innerHTML = `<a class="card ev-card" href="${esc(ev ? ev.url : URL_EVANGELIO)}" target="_blank" rel="noopener">
+    <span class="ic">📖</span><span><span class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:600">Evangelio de hoy</span>
+    <b>${esc(ev ? ev.titulo : 'El Evangelio del día y su comentario')}</b><span class="muted" style="font-size:13px">opusdei.org ↗</span></span></a>`;
+}
+
+/* =========================================================
+   PROPÓSITO (mañana) Y EXAMEN (noche)
+   ========================================================= */
+const HORA_EXAMEN = 19;
+function pintarProposito() {
+  const c = $('#propCard'), f = ymd(new Date()), noche = new Date().getHours() >= HORA_EXAMEN;
+  if (Notas.bloqueado()) {
+    c.innerHTML = `<h2>Mi propósito de hoy</h2><p class="muted" style="margin-top:0">Tus notas están protegidas con PIN.</p><button class="btn sec" id="propAbrir">Abrir</button>`;
+    $('#propAbrir').onclick = () => pintarCandado(c, pintarProposito); return;
+  }
+  Notas.cargarSinPin();
+  const p = Notas.datos.propositos[f];
+  if (!p || !p.texto) {
+    c.innerHTML = `<h2>Mi propósito de hoy</h2>
+      <textarea id="propTexto" style="min-height:70px" placeholder="Algo concreto que quieres ofrecerle hoy al Señor…"></textarea>
+      <div style="margin-top:8px"><button class="btn" id="propGuardar">Guardar propósito</button></div>`;
+    $('#propGuardar').onclick = async () => { const t = $('#propTexto').value.trim(); if (!t) return; Notas.datos.propositos[f] = { texto: t }; await Notas.guardar(); pintarProposito(); };
+    return;
+  }
+  const comoTxt = { bien: 'Bien 🙂', regular: 'Regular 😐', mal: 'Me ha costado 😕' };
+  c.innerHTML = `<h2>${noche ? 'Examen de la noche' : 'Mi propósito de hoy'}</h2>
+    <div class="ch-nota" style="margin-top:0">${esc(p.texto)}</div>
+    ${noche ? `<p style="margin:10px 0 0">¿Cómo ha ido?</p>
+      <div class="como">${['bien', 'regular', 'mal'].map(k => `<button data-como="${k}" class="${p.como === k ? 'on' : ''}">${comoTxt[k]}</button>`).join('')}</div>
+      <textarea id="propNota" style="min-height:60px" placeholder="Una línea: qué ha pasado, qué pedir perdón, qué agradecer…">${esc(p.nota || '')}</textarea>
+      <div class="guardado" id="propOk"></div>`
+    : `<p class="muted" style="margin:8px 0 0">Esta noche, a partir de las ${HORA_EXAMEN}:00, te preguntaré cómo ha ido.</p>
+      <button class="link" id="propCambiar" style="font-size:14px">Cambiar</button>`}`;
+  c.querySelectorAll('[data-como]').forEach(b => b.onclick = async () => { p.como = b.dataset.como; await Notas.guardar(); pintarProposito(); });
+  const n = $('#propNota'); if (n) { const g = debounce(async () => { await Notas.guardar(); $('#propOk').textContent = 'Guardado'; }, 600); n.oninput = () => { p.nota = n.value; g(); }; }
+  const cb = $('#propCambiar'); if (cb) cb.onclick = async () => { delete Notas.datos.propositos[f]; await Notas.guardar(); pintarProposito(); setTimeout(() => { const t = $('#propTexto'); if (t) { t.value = p.texto; t.focus(); } }, 0); };
+}
+
+/* =========================================================
+   INTENCIONES PARA ENCOMENDAR
+   ========================================================= */
+let plazoInt = 'semana';
+$$('#intPlazo button').forEach(b => b.onclick = () => { plazoInt = b.dataset.p; $$('#intPlazo button').forEach(x => x.classList.toggle('on', x === b)); });
+const PLAZOS = { hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes' };
+function pintarIntenciones() {
+  const l = SERV && SERV.intenciones;
+  if (!l) { $('#intLista').innerHTML = '<p class="muted">Cargando…</p>'; return; }
+  $('#intLista').innerHTML = !l.length ? '<p class="muted" style="margin:0">Ahora no hay intenciones. Puedes pedir oraciones por algo que te importe.</p>' : l.map(x => `<div class="int">
+    <div class="tx"><span class="plazo">${PLAZOS[x.plazo] || ''}</span>${esc(x.texto)}</div>
+    <div class="pie"><span>${x.autor ? esc(x.autor) : 'Anónima'}${x.rezan ? ` · ${x.rezan} ${x.rezan === 1 ? 'reza' : 'rezan'}` : ''}${x.mia || (SESION.perfil.rol === 'admin') ? ` · <button class="link" style="font-size:13px;padding:0;color:var(--red)" data-quitar="${x.id}">quitar</button>` : ''}</span>
+    <button class="rezo ${x.yoRezo ? 'on' : ''}" data-rezo="${x.id}">${x.yoRezo ? '🙏 Rezo por esto' : 'Rezo por esto'}</button></div></div>`).join('');
+  $$('#intLista [data-rezo]').forEach(b => b.onclick = () => accionInt('rezarIntencion', { id: b.dataset.rezo }));
+  $$('#intLista [data-quitar]').forEach(b => b.onclick = () => { if (confirmar('¿Quitar esta intención?')) accionInt('borrarIntencion', { id: b.dataset.quitar }); });
+}
+async function accionInt(accion, datos) {
+  try { const j = await api(accion, datos); SERV.intenciones = j.intenciones; LS.set('cache', SERV); pintarIntenciones(); }
+  catch (e) { toast(e.message); }
+}
+$('#btnIntencion').onclick = async () => {
+  const texto = $('#intTexto').value.trim(); if (texto.length < 3) return toast('Escribe la intención');
+  await accionInt('crearIntencion', { texto, plazo: plazoInt, anonima: $('#intAnonima').checked });
+  $('#intTexto').value = ''; $('#intAnonima').checked = false; $('#intNueva').open = false; toast('Publicada. ¡Gracias!');
+};
+
+/* =========================================================
+   SANTO ROSARIO
+   ========================================================= */
+const ESCRIVA = n => `https://escriva.org/es/santo-rosario/${n}/`;
+const MISTERIOS = {
+  gozosos: { titulo: 'Gozosos', dias: 'lunes y sábados', libro: 'https://escriva.org/es/santo-rosario/misterios-gozosos/', m: [
+    ['La Anunciación', 'Lc 1, 26-38', 1], ['La Visitación de Nuestra Señora', 'Lc 1, 39-56', 2], ['El Nacimiento de Jesús', 'Lc 2, 1-20', 3],
+    ['La Presentación de Jesús en el Templo', 'Lc 2, 22-38', 4], ['El Niño perdido y hallado en el Templo', 'Lc 2, 41-52', 5]] },
+  luminosos: { titulo: 'Luminosos', dias: 'jueves', libro: 'https://escriva.org/es/santo-rosario/misterios-de-luz/', m: [
+    ['El Bautismo del Señor', 'Mt 3, 13-17', 16], ['Las bodas de Caná', 'Jn 2, 1-12', 17], ['El anuncio del Reino de Dios', 'Mc 1, 14-15', 18],
+    ['La Transfiguración del Señor', 'Lc 9, 28-36', 19], ['La institución de la Eucaristía', 'Lc 22, 14-20', 20]] },
+  dolorosos: { titulo: 'Dolorosos', dias: 'martes y viernes', libro: 'https://escriva.org/es/santo-rosario/misterios-dolorosos/', m: [
+    ['La Oración en el Huerto', 'Lc 22, 39-46', 6], ['La Flagelación del Señor', 'Mc 15, 15', 7], ['La Coronación de espinas', 'Mt 27, 27-31', 8],
+    ['Jesús con la Cruz a cuestas', 'Jn 19, 16-17', 9], ['La Crucifixión y Muerte de Jesús', 'Lc 23, 33-46', 10]] },
+  gloriosos: { titulo: 'Gloriosos', dias: 'miércoles y domingos', libro: 'https://escriva.org/es/santo-rosario/misterios-gloriosos/', m: [
+    ['La Resurrección del Señor', 'Lc 24, 1-8', 11], ['La Ascensión del Señor', 'Hch 1, 6-11', 12], ['La venida del Espíritu Santo', 'Hch 2, 1-4', 13],
+    ['La Asunción de la Virgen', '', 14], ['La Coronación de la Virgen', 'Ap 12, 1', 15]] }
+};
+const MISTERIOS_DIA = ['gloriosos', 'gozosos', 'dolorosos', 'gloriosos', 'luminosos', 'dolorosos', 'gozosos'];
+let ros = null;
+function pintarRosario() {
+  if (!ros || ros.fecha !== ymd(new Date())) ros = { fecha: ymd(new Date()), tipo: MISTERIOS_DIA[new Date().getDay()], i: 0, ave: 0 };
+  $('#rosMisterios').innerHTML = Object.entries(MISTERIOS).map(([k, v]) => `<button data-t="${k}" class="${ros.tipo === k ? 'on' : ''}">${v.titulo}</button>`).join('');
+  $$('#rosMisterios button').forEach(b => b.onclick = () => { ros.tipo = b.dataset.t; ros.i = 0; ros.ave = 0; pintarRosario(); });
+  const set = MISTERIOS[ros.tipo], [tit, cita, num] = set.m[ros.i];
+  const hoyToca = MISTERIOS_DIA[new Date().getDay()] === ros.tipo;
+  $('#rosCuerpo').innerHTML = `<div class="card">
+      <p class="muted" style="margin:0 0 10px">${hoyToca ? 'Hoy tocan los misterios ' + set.titulo.toLowerCase() : 'Misterios ' + set.titulo.toLowerCase() + ' (se rezan los ' + set.dias + ')'}</p>
+      <div class="ros-m"><div class="n">${ros.i + 1}</div><div><b style="font-size:18px;font-family:var(--serif)">${tit}</b>
+        ${cita ? `<div class="muted">${cita}</div>` : ''}
+        <a href="${ESCRIVA(num)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--gold);font-weight:600;text-decoration:none">Contemplarlo con san Josemaría ↗</a></div></div>
+      <div class="cuentas">${Array.from({ length: 10 }, (_, k) => `<span class="cuenta ${k < ros.ave ? 'on' : ''}"></span>`).join('')}</div>
+      <button class="pulsador" id="rosPulsa">${ros.ave === 0 ? 'Padrenuestro · toca para empezar' : ros.ave < 10 ? `Avemaría ${ros.ave} de 10` : 'Gloria'}<small>${ros.ave >= 10 ? 'Toca para pasar al siguiente misterio' : 'Toca en cada avemaría'}</small></button>
+      <div class="fila" style="margin-top:10px">
+        <button class="btn sec" id="rosAnt" ${ros.i === 0 ? 'disabled' : ''}>‹ Anterior</button>
+        <button class="btn sec" id="rosSig" ${ros.i === 4 ? 'disabled' : ''}>Siguiente ›</button></div>
+    </div>
+    <div class="card"><h2>Santo Rosario de san Josemaría</h2>
+      <p class="muted" style="margin-top:0">Sus consideraciones sobre cada misterio, en escriva.org.</p>
+      <a class="btn sec full" href="${set.libro}" target="_blank" rel="noopener">Misterios ${set.titulo.toLowerCase()} ↗</a>
+      <a class="btn sec full" style="margin-top:8px" href="https://escriva.org/es/santo-rosario/" target="_blank" rel="noopener">El libro completo ↗</a></div>`;
+  $('#rosPulsa').onclick = () => {
+    if (ros.ave >= 10) { if (ros.i < 4) { ros.i++; ros.ave = 0; } else { toast('Rosario terminado. ¡Que la Virgen te lo pague!'); ros.ave = 0; ros.i = 0; } }
+    else ros.ave++;
+    if (navigator.vibrate) navigator.vibrate(15);
+    pintarRosario();
+  };
+  $('#rosAnt').onclick = () => { ros.i--; ros.ave = 0; pintarRosario(); };
+  $('#rosSig').onclick = () => { ros.i++; ros.ave = 0; pintarRosario(); };
+}
+
+/* =========================================================
+   PREPARAR LA CHARLA FRATERNA (todo en el móvil)
+   ========================================================= */
+$('#btnPrepararCharla').onclick = () => { contarUso('charla'); $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-charla')); window.scrollTo(0, 0); pintarCharla(); };
+$('#chVolver').onclick = () => irA('formacion');
+function pintarCharla() {
+  if (Notas.bloqueado()) { $('#chCuerpo').innerHTML = ''; pintarCandado($('#chCandado'), pintarCharla); return; }
+  $('#chCandado').innerHTML = ''; Notas.cargarSinPin();
+  const hoy = new Date(), hace7 = new Date(hoy); hace7.setDate(hoy.getDate() - 7);
+  const cont = SERV && SERV.contenido || {};
+  const semanas = [claveSemana(lunesDe(hace7)), claveSemana(lunesDe(hoy))].filter((v, i, a) => a.indexOf(v) === i);
+  const medios = [];
+  semanas.forEach(s => Object.entries(Notas.datos.formacion[s] || {}).forEach(([m, t]) => { if (t.trim()) medios.push({ m, t, s }); }));
+  const props = Object.entries(Notas.datos.propositos || {}).filter(([f]) => new Date(f + 'T12:00:00') >= hace7).sort();
+  const oracion = Notas.datos.oracion.filter(n => new Date(n.fecha) >= hace7).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const comoTxt = { bien: '🙂', regular: '😐', mal: '😕' };
+  const fc = f => { const d = new Date(f); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}`; };
+  $('#chCuerpo').innerHTML = `
+    <div class="card"><h2>Preparar la charla fraterna</h2><p class="muted" style="margin:0">Lo que has apuntado estos 7 días, junto. Solo lo ves tú.</p></div>
+    <div class="card ch-sec"><h3>Guion</h3><div style="white-space:pre-wrap">${esc(cont.guion_charla_fraterna || GUION_POR_DEFECTO)}</div></div>
+    <div class="card ch-sec"><h3>Mis propósitos</h3>${props.length ? props.map(([f, p]) => `<div class="ch-nota"><span class="muted">${fc(f + 'T12:00:00')}${p.como ? ' · ' + comoTxt[p.como] : ''}</span><br>${esc(p.texto)}${p.nota ? `<br><span class="muted">${esc(p.nota)}</span>` : ''}</div>`).join('') : '<p class="muted">No has apuntado propósitos esta semana.</p>'}</div>
+    <div class="card ch-sec"><h3>Lo que me ha dado luz en la formación</h3>${medios.length ? medios.map(x => `<div class="ch-nota"><b>${esc(x.m)}</b><br>${esc(x.t)}</div>`).join('') : '<p class="muted">Sin notas de formación estos días.</p>'}</div>
+    <div class="card ch-sec"><h3>De mi oración</h3>${oracion.length ? oracion.map(n => `<div class="ch-nota"><span class="muted">${fc(n.fecha)}</span><br>${esc(n.texto)}</div>`).join('') : '<p class="muted">Sin notas de oración estos días.</p>'}</div>
+    <div class="card ch-sec"><h3>Para decir en la charla</h3>
+      <textarea id="chExtra" placeholder="Algo más que quieras contar: una dificultad, una alegría, una pregunta…">${esc(Notas.datos.charlaExtra || '')}</textarea><div class="guardado" id="chOk"></div></div>`;
+  const g = debounce(async () => { await Notas.guardar(); $('#chOk').textContent = 'Guardado'; }, 600);
+  $('#chExtra').oninput = e => { Notas.datos.charlaExtra = e.target.value; g(); };
+}
+
+/* =========================================================
+   COPIA CIFRADA EN EL SERVIDOR DEL CENTRO (opcional)
+   ========================================================= */
+const programarCopia = debounce(async () => {
+  if (!LS.get('copiaAuto', false) || !Notas.tienePin() || !SESION) return;
+  try { const c = LS.get('notasCifradas', null); if (!c || !c.datos) return; const j = await api('guardarCopia', { cifrado: JSON.stringify(c) }); LS.set('copiaFecha', j.fecha); } catch (e) { }
+}, 8000);
+function pintarCopiaServidor() {
+  const c = $('#copiaServidor'), on = LS.get('copiaAuto', false), f = LS.get('copiaFecha', null);
+  if (!Notas.tienePin()) {
+    c.innerHTML = `<b>Copia automática cifrada</b><p class="muted" style="margin:4px 0 0">Para activarla, pon antes un PIN en Privacidad: con él se cifran tus notas en el móvil antes de salir, y sin él nadie puede leerlas.</p>
+      <button class="link" id="cpRec" style="font-size:14px">¿Móvil nuevo? Recuperar mi copia</button>`;
+  } else {
+    c.innerHTML = `<div class="fila" style="justify-content:space-between"><b style="flex:1">Copia automática cifrada</b>
+        <button class="btn ${on ? '' : 'sec'} mini" style="flex:none" id="cpToggle">${on ? 'Activada' : 'Activar'}</button></div>
+      <p class="muted" style="margin:4px 0 0">Se guarda en el servidor del centro, cifrada con tu PIN: ni el director ni nadie puede leerla. Si cambias de móvil, la recuperas con tu usuario y tu PIN.${on && f ? ` Última copia: ${new Date(f).toLocaleString('es-ES')}.` : ''}</p>
+      <button class="link" id="cpRec" style="font-size:14px">Recuperar mi copia</button>`;
+    $('#cpToggle').onclick = async () => {
+      if (!on) { LS.set('copiaAuto', true); if (Notas.datos) await Notas.guardar(); toast('Copia automática activada'); }
+      else { if (!confirmar('¿Desactivar la copia y borrarla del servidor?')) return; LS.set('copiaAuto', false); LS.del('copiaFecha'); try { await api('borrarCopia'); } catch (e) { } toast('Copia desactivada y borrada'); }
+      pintarCopiaServidor();
+    };
+  }
+  $('#cpRec').onclick = async () => {
+    try {
+      const j = await api('leerCopia');
+      if (!j.cifrado) return toast('No tienes ninguna copia guardada');
+      if (!confirmar(`Copia del ${new Date(j.fecha).toLocaleString('es-ES')}. Sustituirá las notas de este móvil. ¿Seguir?`)) return;
+      LS.set('notasCifradas', JSON.parse(j.cifrado)); LS.del('notas'); LS.set('copiaAuto', true);
+      Notas.datos = null; Notas.clave = null; toast('Copia recuperada. Ábrela con tu PIN.'); irA('notas');
+    } catch (e) { toast(e.message); }
+  };
+}
+
 /* ---------- MÁS ---------- */
 function editorLista(cont, clave, def, tipo) {
   const items = LS.get(clave, def);
@@ -1119,7 +1427,9 @@ function pintarMas() {
   const pf = SESION && SESION.perfil;
   $('#miCuenta').innerHTML = pf ? `${esc(pf.nombre || pf.usuario)} · usuario <b>${esc(pf.usuario)}</b>${pf.rol === 'admin' ? ' · administrador' : ''}` : '';
   $('#cardAdmin').classList.toggle('oculto', !(pf && pf.rol === 'admin'));
-  if (pf && pf.rol === 'admin') cargarUsuarios();
+  $('#cardUso').classList.toggle('oculto', !(pf && pf.rol === 'admin'));
+  if (pf && pf.rol === 'admin') { cargarUsuarios(); cargarUso(); }
+  pintarCopiaServidor();
 
   const pe = $('#pinEstado');
   if (!Notas.tienePin()) {
@@ -1159,6 +1469,23 @@ $('#btnCambiarClave').onclick = async () => {
 };
 
 /* ---------- Administrador: usuarios ---------- */
+const URL_APP = location.origin + location.pathname.replace(/index\.html$/, '');
+function panelInvitacion(inv) {
+  const enlace = `${URL_APP}#inv=${inv.usuario}.${inv.codigo}`;
+  const nombre = (inv.nombre || inv.usuario).split(' ')[0];
+  const texto = `¡Hola, ${nombre}! Te paso el Kit del adscrito: Preces, oraciones, efemérides, novedades del Padre y un sitio para tus notas de formación y de oración.\n\n1. Abre este enlace y elige tu contraseña (vale 14 días):\n${enlace}\n\n2. Tu usuario es: ${inv.usuario}\n\n3. Instálala: en Android, menú ⋮ de Chrome → Instalar aplicación. En iPhone, desde Safari: Compartir → Añadir a pantalla de inicio.\n\nTus notas se guardan solo en tu móvil, nadie más puede verlas. ¡Un abrazo!`;
+  $('#invPanel').innerHTML = `<div class="aviso" style="margin-top:12px"><b>Invitación para ${esc(inv.nombre || inv.usuario)}</b>
+    <p style="margin:6px 0" class="muted">Envíale este mensaje. El enlace sirve una sola vez y caduca en 14 días.</p>
+    <div class="fila" style="flex-wrap:wrap">
+      <a class="btn mini" style="flex:none" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">WhatsApp</a>
+      ${navigator.share ? '<button class="btn sec mini" style="flex:none" id="invShare">Compartir…</button>' : ''}
+      <button class="btn sec mini" style="flex:none" id="invCopiar">Copiar mensaje</button>
+      <button class="link" style="flex:none" id="invCerrar">Cerrar</button></div></div>`;
+  $('#invCopiar').onclick = async () => { try { await navigator.clipboard.writeText(texto); toast('Mensaje copiado'); } catch (e) { prompt('Copia el mensaje:', texto); } };
+  const sh = $('#invShare'); if (sh) sh.onclick = () => navigator.share({ text: texto }).catch(() => {});
+  $('#invCerrar').onclick = () => $('#invPanel').innerHTML = '';
+  $('#invPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 async function cargarUsuarios() {
   const cont = $('#listaUsuarios');
   try {
@@ -1166,17 +1493,19 @@ async function cargarUsuarios() {
     cont.innerHTML = j.usuarios.map(u => `<div class="item">
       <div><b>${esc(u.nombre || u.usuario)}</b> <span class="muted">· ${esc(u.usuario)}${u.rol === 'admin' ? ' · admin' : ''}</span>
         ${u.estado !== 'activo' ? '<span class="nuevo" style="background:var(--muted)">De baja</span>' : ''}
-        ${u.debeCambiar && u.estado === 'activo' ? '<span class="nuevo" style="background:var(--gold)">Sin estrenar</span>' : ''}</div>
+        ${!u.activado && u.estado === 'activo' ? `<span class="nuevo" style="background:var(--gold)">${u.invitacionPendiente ? 'Invitado' : 'Sin activar'}</span>` : ''}
+        ${u.comida ? ' 🍽️' : ''}</div>
       <div class="muted">${u.ultimoAcceso ? 'Último acceso: ' + esc(u.ultimoAcceso) : 'Aún no ha entrado'}</div>
-      ${u.usuario !== SESION.perfil.usuario ? `<div class="fila" style="margin-top:6px">
-        <button class="btn sec" data-reset="${esc(u.usuario)}">Nueva contraseña</button>
-        <button class="btn sec" data-estado="${esc(u.usuario)}" data-activo="${u.estado === 'activo' ? 0 : 1}">${u.estado === 'activo' ? 'Dar de baja' : 'Reactivar'}</button></div>` : ''}
+      ${u.usuario !== SESION.perfil.usuario ? `<div class="fila" style="margin-top:6px;flex-wrap:wrap">
+        ${u.estado === 'activo' ? `<button class="btn sec mini" style="flex:none" data-inv="${esc(u.usuario)}">${u.activado ? 'Enlace para nueva contraseña' : 'Enviar invitación'}</button>` : ''}
+        <button class="btn sec mini" style="flex:none" data-comida="${esc(u.usuario)}" data-v="${u.comida ? 0 : 1}">${u.comida ? 'Quitar comida' : 'Permitir comida'}</button>
+        <button class="btn sec mini" style="flex:none" data-estado="${esc(u.usuario)}" data-activo="${u.estado === 'activo' ? 0 : 1}">${u.estado === 'activo' ? 'Dar de baja' : 'Reactivar'}</button></div>` : ''}
     </div>`).join('') || '<p class="muted">No hay usuarios.</p>';
-    cont.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
-      const c = prompt(`Contraseña provisional para ${b.dataset.reset} (mínimo 6). Tendrá que cambiarla al entrar:`);
-      if (!c) return;
-      try { await api('reiniciarClave', { usuario: b.dataset.reset, clave: c }); toast('Contraseña provisional puesta'); cargarUsuarios(); }
-      catch (e) { toast(e.message); }
+    cont.querySelectorAll('[data-inv]').forEach(b => b.onclick = async () => {
+      try { panelInvitacion(await api('invitar', { usuario: b.dataset.inv })); cargarUsuarios(); } catch (e) { toast(e.message); }
+    });
+    cont.querySelectorAll('[data-comida]').forEach(b => b.onclick = async () => {
+      try { await api('cambiarComida', { usuario: b.dataset.comida, valor: b.dataset.v === '1' }); cargarUsuarios(); } catch (e) { toast(e.message); }
     });
     cont.querySelectorAll('[data-estado]').forEach(b => b.onclick = async () => {
       const activo = b.dataset.activo === '1';
@@ -1188,16 +1517,36 @@ async function cargarUsuarios() {
 }
 $('#btnCrearUsuario').onclick = async () => {
   const datos = { nombre: $('#nuNombre').value.trim(), usuario: $('#nuUsuario').value.trim().toLowerCase(),
-    clave: $('#nuClave').value, rol: $('#nuAdmin').checked ? 'admin' : 'adscrito' };
-  if (!datos.usuario || datos.clave.length < 6) return toast('Pon usuario y una contraseña de 6 o más');
+    rol: $('#nuAdmin').checked ? 'admin' : 'adscrito', comida: $('#nuComida').checked };
+  if (!datos.usuario) return toast('Pon el usuario');
   const b = $('#btnCrearUsuario'); b.disabled = true;
   try {
-    await api('crearUsuario', datos);
-    toast(`Usuario ${datos.usuario} creado`);
-    $('#nuNombre').value = $('#nuUsuario').value = $('#nuClave').value = ''; $('#nuAdmin').checked = false;
-    cargarUsuarios();
+    const inv = await api('crearUsuario', datos);
+    $('#nuNombre').value = $('#nuUsuario').value = ''; $('#nuAdmin').checked = $('#nuComida').checked = false; $('#detCrear').open = false;
+    panelInvitacion(inv); cargarUsuarios();
   } catch (e) { toast(e.message); } finally { b.disabled = false; }
 };
+
+/* ---------- Administrador: uso de la app ---------- */
+const NOMBRE_SECCION = { hoy: 'Hoy', rezar: 'Rezar', rosario: 'Rosario', formacion: 'Formación', charla: 'Preparar charla', notas: 'Mi oración', mas: 'Más' };
+async function cargarUso() {
+  const c = $('#usoDatos');
+  try {
+    const [j, us] = await Promise.all([api('estadisticas'), api('listarUsuarios')]);
+    const filas = us.usuarios.filter(u => u.estado === 'activo').map(u => ({ ...u, ...(j.porUsuario[u.usuario] || { aperturas30: 0, dias30: 0, dias7: 0 }) }))
+      .sort((a, b) => b.dias30 - a.dias30 || b.aperturas30 - a.aperturas30);
+    const activos7 = filas.filter(f => f.dias7 > 0).length;
+    const maxS = Math.max(1, ...Object.values(j.secciones));
+    const dias = Object.keys(j.porDia).sort();
+    c.innerHTML = `<p style="margin-top:0"><b>${activos7}</b> de ${filas.length} la han usado esta semana.</p>
+      <table class="tabla"><tr><th>Quién</th><th>Días (7)</th><th>Días (30)</th><th>Aperturas</th><th>Último</th></tr>
+      ${filas.map(f => `<tr><td>${esc(f.nombre || f.usuario)}</td><td>${f.dias7}</td><td>${f.dias30}</td><td>${f.aperturas30}</td><td class="muted">${esc(f.ultimoAcceso || '—')}</td></tr>`).join('')}</table>
+      <h3 style="font-size:15px;margin:16px 0 6px">Qué se usa más</h3>
+      ${Object.entries(j.secciones).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([s, v]) => `<div style="margin:6px 0"><div class="fila" style="justify-content:space-between;font-size:14px"><span>${NOMBRE_SECCION[s] || s}</span><span class="muted" style="flex:none">${v}</span></div><div class="barra" style="width:${Math.round(v / maxS * 100)}%"></div></div>`).join('') || '<p class="muted">Aún no hay datos.</p>'}
+      ${dias.length ? `<h3 style="font-size:15px;margin:16px 0 6px">Personas por día (14 días)</h3><div style="display:flex;align-items:flex-end;gap:4px;height:70px">${dias.map(d => `<div title="${d}: ${j.porDia[d]}" style="flex:1;background:var(--gold);border-radius:3px 3px 0 0;height:${Math.max(6, j.porDia[d] / Math.max(...Object.values(j.porDia)) * 100)}%"></div>`).join('')}</div>` : ''}
+      <p class="muted" style="font-size:12.5px">Solo se cuenta cuándo se abre la app y qué pantallas se visitan. Nunca lo que cada uno escribe.</p>`;
+  } catch (e) { c.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
 
 // Copia de seguridad (archivo .json que se queda en tu móvil o donde tú lo guardes)
 $('#btnExportar').onclick = () => {
@@ -1245,7 +1594,8 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); }
+if (INVITACION) { LS.del('sesion'); SESION = null; mostrarLogin('invitacion'); }
+else if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); }
 else { LS.del('sesion'); SESION = null; mostrarLogin('entrar'); }
 </script>
 </body>
