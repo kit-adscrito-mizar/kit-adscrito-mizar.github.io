@@ -128,6 +128,13 @@ body.oscuro .ef-ver{color:var(--gold)}
 .ef-art .ef-t{margin:4px 0 8px;font-size:20px}
 .ef-p{margin:0 0 8px;font-size:16px;line-height:1.55}
 .seg{overflow-x:auto;scrollbar-width:none}
+#segRezar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#segRezar button{padding:9px 4px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
+#rosMisterios button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:13.5px}
+.let{list-style:none;padding:0;margin:8px 0 0;font-family:var(--serif);font-size:calc(var(--fs) + 1px);line-height:1.55}
+.let li{padding:1px 0}
+.let .r{color:var(--gold);font-style:italic;font-size:.9em}
+.let .sep{height:10px}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:1 0 auto;white-space:nowrap;padding:8px 10px}
 .mini{font-size:13px;padding:7px 10px;border-radius:8px}
@@ -146,8 +153,8 @@ body.oscuro .ef-ver{color:var(--gold)}
 .como button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ros-m{display:flex;gap:12px;align-items:flex-start}
 .ros-m .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px}
-.cuentas{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0 6px}
-.cuenta{width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.cuentas{display:flex;justify-content:center;gap:5px;flex-wrap:nowrap;margin:14px 0 6px}
+.cuenta{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--gold);background:transparent}
 .cuenta.on{background:var(--gold)}
 .pulsador{width:100%;border:0;border-radius:14px;background:var(--gold-soft);color:var(--ink);padding:22px 10px;font:inherit;font-size:18px;cursor:pointer;margin-top:6px}
 .pulsador small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
@@ -1300,12 +1307,35 @@ const MISTERIOS = {
     ['La Resurrección del Señor', 'Lc 24, 1-8', 11], ['La Ascensión del Señor', 'Hch 1, 6-11', 12], ['La venida del Espíritu Santo', 'Hch 2, 1-4', 13],
     ['La Asunción de la Virgen', '', 14], ['La Coronación de la Virgen', 'Ap 12, 1', 15]] }
 };
+// Letanías lauretanas: [invocación, respuesta]. La respuesta solo se escribe cuando cambia.
+const LETANIAS = {
+  la: [['Kyrie, eléison.', 'Kyrie, eléison.'], ['Christe, eléison.', 'Christe, eléison.'], ['Kyrie, eléison.', 'Kyrie, eléison.'], ['Christe, audi nos.', 'Christe, audi nos.'], ['Christe, exáudi nos.', 'Christe, exáudi nos.'], null,
+    ['Pater de cælis, Deus,', 'miserére nobis.'], ['Fili, Redémptor mundi, Deus,', ''], ['Spíritus Sancte, Deus,', ''], ['Sancta Trínitas, unus Deus,', ''], null,
+    ['Sancta María,', 'ora pro nobis.'], ...['Sancta Dei Génetrix,', 'Sancta Virgo vírginum,', 'Mater Christi,', 'Mater Ecclésiæ,', 'Mater misericórdiæ,', 'Mater divínæ grátiæ,', 'Mater spei,', 'Mater puríssima,', 'Mater castíssima,', 'Mater invioláta,', 'Mater intemeráta,', 'Mater amábilis,', 'Mater admirábilis,', 'Mater boni consílii,', 'Mater Creatóris,', 'Mater Salvatóris,', 'Virgo prudentíssima,', 'Virgo veneránda,', 'Virgo prædicánda,', 'Virgo potens,', 'Virgo clemens,', 'Virgo fidélis,', 'Spéculum iustítiæ,', 'Sedes sapiéntiæ,', 'Causa nostræ lætítiæ,', 'Vas spirituále,', 'Vas honorábile,', 'Vas insígne devotiónis,', 'Rosa mýstica,', 'Turris Davídica,', 'Turris ebúrnea,', 'Domus áurea,', 'Fœ́deris arca,', 'Iánua cæli,', 'Stella matutína,', 'Salus infirmórum,', 'Refúgium peccatórum,', 'Solácium migrántium,', 'Consolátrix afflictórum,', 'Auxílium christianórum,', 'Regína Angelórum,', 'Regína Patriarchárum,', 'Regína Prophetárum,', 'Regína Apostolórum,', 'Regína Mártyrum,', 'Regína Confessórum,', 'Regína Vírginum,', 'Regína Sanctórum ómnium,', 'Regína sine labe origináli concépta,', 'Regína in cælum assúmpta,', 'Regína sacratíssimi Rosárii,', 'Regína famíliæ,', 'Regína pacis.'].map(t => [t, '']), null,
+    ['Agnus Dei, qui tollis peccáta mundi,', 'parce nobis, Dómine.'], ['Agnus Dei, qui tollis peccáta mundi,', 'exáudi nos, Dómine.'], ['Agnus Dei, qui tollis peccáta mundi,', 'miserére nobis.']],
+  la_final: `V. Ora pro nobis, sancta Dei Génetrix.
+R. Ut digni efficiámur promissiónibus Christi.
+
+Orémus. Concéde nos fámulos tuos, quǽsumus, Dómine Deus, perpétua mentis et córporis sanitáte gaudére: et gloriósa beátæ Maríæ semper Vírginis intercessióne, a præsénti liberári tristítia, et ætérna pérfrui lætítia. Per Christum Dóminum nostrum. Amen.`,
+  es: [['Señor, ten piedad.', 'Señor, ten piedad.'], ['Cristo, ten piedad.', 'Cristo, ten piedad.'], ['Señor, ten piedad.', 'Señor, ten piedad.'], ['Cristo, óyenos.', 'Cristo, óyenos.'], ['Cristo, escúchanos.', 'Cristo, escúchanos.'], null,
+    ['Dios, Padre celestial,', 'ten piedad de nosotros.'], ['Dios Hijo, Redentor del mundo,', ''], ['Dios Espíritu Santo,', ''], ['Santísima Trinidad, un solo Dios,', ''], null,
+    ['Santa María,', 'ruega por nosotros.'], ...['Santa Madre de Dios,', 'Santa Virgen de las vírgenes,', 'Madre de Cristo,', 'Madre de la Iglesia,', 'Madre de la misericordia,', 'Madre de la divina gracia,', 'Madre de la esperanza,', 'Madre purísima,', 'Madre castísima,', 'Madre siempre virgen,', 'Madre inmaculada,', 'Madre amable,', 'Madre admirable,', 'Madre del buen consejo,', 'Madre del Creador,', 'Madre del Salvador,', 'Virgen prudentísima,', 'Virgen digna de veneración,', 'Virgen digna de alabanza,', 'Virgen poderosa,', 'Virgen clemente,', 'Virgen fiel,', 'Espejo de justicia,', 'Trono de la sabiduría,', 'Causa de nuestra alegría,', 'Vaso espiritual,', 'Vaso digno de honor,', 'Vaso de insigne devoción,', 'Rosa mística,', 'Torre de David,', 'Torre de marfil,', 'Casa de oro,', 'Arca de la Alianza,', 'Puerta del cielo,', 'Estrella de la mañana,', 'Salud de los enfermos,', 'Refugio de los pecadores,', 'Consuelo de los migrantes,', 'Consoladora de los afligidos,', 'Auxilio de los cristianos,', 'Reina de los Ángeles,', 'Reina de los Patriarcas,', 'Reina de los Profetas,', 'Reina de los Apóstoles,', 'Reina de los Mártires,', 'Reina de los Confesores,', 'Reina de las Vírgenes,', 'Reina de todos los Santos,', 'Reina concebida sin pecado original,', 'Reina asunta a los cielos,', 'Reina del Santísimo Rosario,', 'Reina de la familia,', 'Reina de la paz.'].map(t => [t, '']), null,
+    ['Cordero de Dios, que quitas el pecado del mundo,', 'perdónanos, Señor.'], ['Cordero de Dios, que quitas el pecado del mundo,', 'escúchanos, Señor.'], ['Cordero de Dios, que quitas el pecado del mundo,', 'ten misericordia de nosotros.']],
+  es_final: `V. Ruega por nosotros, santa Madre de Dios.
+R. Para que seamos dignos de alcanzar las promesas de nuestro Señor Jesucristo.
+
+Oremos. Te pedimos, Señor Dios, que nosotros, tus siervos, gocemos siempre de salud de alma y cuerpo, y que, por la gloriosa intercesión de santa María, siempre Virgen, seamos librados de las tristezas presentes y disfrutemos de las alegrías eternas. Por Jesucristo nuestro Señor. Amén.`
+};
+function letaniasHTML(lg) {
+  return `<ul class="let">${LETANIAS[lg].map(x => x ? `<li>${esc(x[0])}${x[1] ? ` <span class="r">${esc(x[1])}</span>` : ''}</li>` : '<li class="sep"></li>').join('')}</ul>
+    <div class="oracion" style="margin-top:12px">${formatoOracion(LETANIAS[lg + '_final'])}</div>`;
+}
 const MISTERIOS_DIA = ['gloriosos', 'gozosos', 'dolorosos', 'gloriosos', 'luminosos', 'dolorosos', 'gozosos'];
 let ros = null;
 function pintarRosario() {
   if (!ros || ros.fecha !== ymd(new Date())) ros = { fecha: ymd(new Date()), tipo: MISTERIOS_DIA[new Date().getDay()], i: 0, ave: 0 };
   $('#rosMisterios').innerHTML = Object.entries(MISTERIOS).map(([k, v]) => `<button data-t="${k}" class="${ros.tipo === k ? 'on' : ''}">${v.titulo}</button>`).join('');
-  $$('#rosMisterios button').forEach(b => b.onclick = () => { ros.tipo = b.dataset.t; ros.i = 0; ros.ave = 0; pintarRosario(); });
+  $$('#rosMisterios button').forEach(b => b.onclick = () => { ros.tipo = b.dataset.t; ros.i = 0; ros.ave = 0; ros.fin = false; pintarRosario(); });
   const set = MISTERIOS[ros.tipo], [tit, cita, num] = set.m[ros.i];
   const hoyToca = MISTERIOS_DIA[new Date().getDay()] === ros.tipo;
   $('#rosCuerpo').innerHTML = `<div class="card">
@@ -1314,17 +1344,25 @@ function pintarRosario() {
         ${cita ? `<div class="muted">${cita}</div>` : ''}
         <a href="${ESCRIVA(num)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--gold);font-weight:600;text-decoration:none">Contemplarlo con san Josemaría ↗</a></div></div>
       <div class="cuentas">${Array.from({ length: 10 }, (_, k) => `<span class="cuenta ${k < ros.ave ? 'on' : ''}"></span>`).join('')}</div>
-      <button class="pulsador" id="rosPulsa">${ros.ave === 0 ? 'Padrenuestro · toca para empezar' : ros.ave < 10 ? `Avemaría ${ros.ave} de 10` : 'Gloria'}<small>${ros.ave >= 10 ? 'Toca para pasar al siguiente misterio' : 'Toca en cada avemaría'}</small></button>
+      <button class="pulsador" id="rosPulsa">${ros.fin ? 'Misterios terminados ✓<small>Ahora la Salve y las letanías, aquí abajo</small>' : ros.ave === 0 ? 'Padrenuestro · toca para empezar' : ros.ave < 10 ? `Avemaría ${ros.ave} de 10` : 'Gloria'}${ros.fin ? '' : `<small>${ros.ave >= 10 ? (ros.i === 4 ? 'Toca para terminar: Salve y letanías' : 'Toca para pasar al siguiente misterio') : 'Toca en cada avemaría'}</small>`}</button>
       <div class="fila" style="margin-top:10px">
         <button class="btn sec" id="rosAnt" ${ros.i === 0 ? 'disabled' : ''}>‹ Anterior</button>
         <button class="btn sec" id="rosSig" ${ros.i === 4 ? 'disabled' : ''}>Siguiente ›</button></div>
+    </div>
+    <div class="card" id="rosFinal"><h2>Al terminar</h2>
+      <details class="item" ${ros.fin ? 'open' : ''}><summary>Salve</summary>
+        <div class="oracion" style="margin-top:8px">${formatoOracion(ORACIONES.salve.la)}</div>
+        <div class="oracion" style="margin-top:8px;font-style:italic;color:var(--muted)">${formatoOracion(ORACIONES.salve.es)}</div></details>
+      <details class="item" ${ros.fin ? 'open' : ''}><summary>Letanías lauretanas (latín)</summary>${letaniasHTML('la')}</details>
+      <details class="item"><summary>Letanías lauretanas (castellano)</summary>${letaniasHTML('es')}</details>
     </div>
     <div class="card"><h2>Santo Rosario de san Josemaría</h2>
       <p class="muted" style="margin-top:0">Sus consideraciones sobre cada misterio, en escriva.org.</p>
       <a class="btn sec full" href="${set.libro}" target="_blank" rel="noopener">Misterios ${set.titulo.toLowerCase()} ↗</a>
       <a class="btn sec full" style="margin-top:8px" href="https://escriva.org/es/santo-rosario/" target="_blank" rel="noopener">El libro completo ↗</a></div>`;
   $('#rosPulsa').onclick = () => {
-    if (ros.ave >= 10) { if (ros.i < 4) { ros.i++; ros.ave = 0; } else { toast('Rosario terminado. ¡Que la Virgen te lo pague!'); ros.ave = 0; ros.i = 0; } }
+    if (ros.fin) { $('#rosFinal').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (ros.ave >= 10) { if (ros.i < 4) { ros.i++; ros.ave = 0; } else { ros.fin = true; ros.ave = 0; pintarRosario(); $('#rosFinal').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
     else ros.ave++;
     if (navigator.vibrate) navigator.vibrate(15);
     pintarRosario();
