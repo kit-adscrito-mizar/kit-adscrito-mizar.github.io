@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit del adscrito</title>
+<meta name="theme-color" content="#1d2a44">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kit adscrito">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#fff; --ink:#1f2430; --muted:#6b7080; --line:#e6e1d8;
+  --navy:#1d2a44; --gold:#b8913a; --gold-soft:#f3ead6; --ok:#2f7d4f; --red:#a23b3b;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --fs:17px;
+}
+body.oscuro{ --bg:#12151c; --card:#1b1f29; --ink:#e7e4dc; --muted:#9a9eab; --line:#2b303c; --navy:#0d1220; --gold-soft:#2a2516; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs);line-height:1.45;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-family:var(--serif);font-weight:normal;font-size:21px;letter-spacing:.3px}
+header .sub{font-size:13px;opacity:.75;margin-top:2px}
+main{max-width:680px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold);font-weight:600}
+.card h3{margin:14px 0 6px;font-size:17px}
+.muted{color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;
+  font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--gold-soft);color:var(--ink)}
+.btn.peligro{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;
+  padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer;position:relative}
+nav.tabs button .ic{display:block;font-size:21px;line-height:1.1;margin-bottom:2px}
+nav.tabs button.on{color:var(--navy);font-weight:600}
+body.oscuro nav.tabs button.on{color:var(--gold)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:700}
+.seg{display:flex;background:var(--gold-soft);border-radius:11px;padding:3px;margin-bottom:14px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.oracion{font-family:var(--serif);font-size:calc(var(--fs) + 2px);line-height:1.65;white-space:pre-wrap}
+.oracion .vr{color:var(--gold);font-weight:bold}
+.lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
+.lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.item{padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item a{color:var(--ink);text-decoration:none;font-weight:600}
+.nuevo{display:inline-block;background:var(--red);color:#fff;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.check{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+.check:first-of-type{border-top:0}
+.check .box{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
+.check.on .box{background:var(--ok);border-color:var(--ok)}
+.check.on span.t{color:var(--muted)}
+.efem-t{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+.efem-d{white-space:pre-wrap;font-size:15px}
+.recortado{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.link{background:none;border:0;color:var(--gold);font:inherit;font-weight:600;padding:6px 0;cursor:pointer}
+.pasos{display:grid;gap:12px}
+.paso{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--gold-soft)}
+.paso .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px}
+.paso .ic{font-size:26px;margin-left:auto}
+.paso b{display:block;font-size:17px;margin-bottom:2px}
+.paso p{margin:0;font-size:14.5px}
+.flecha{text-align:center;color:var(--gold);font-size:20px;margin:-6px 0}
+.semana-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.semana-nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:42px;height:38px;font-size:18px;cursor:pointer}
+.semana-nav .t{text-align:center;font-weight:600}
+.medio{margin-bottom:14px}
+.medio .cab{display:flex;justify-content:space-between;align-items:baseline}
+.medio .dia{font-size:13px;color:var(--muted)}
+.medio.hoy .dia{color:var(--ok);font-weight:600}
+.guardado{font-size:12px;color:var(--ok);height:16px;margin-top:3px}
+.nota{padding:12px 0;border-top:1px solid var(--line)}
+.nota .f{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.nota .x{white-space:pre-wrap;margin-top:4px}
+.candado{text-align:center;padding:30px 10px}
+.candado .ic{font-size:44px}
+.pin{letter-spacing:8px;text-align:center;font-size:24px;max-width:220px;margin:12px auto;display:block}
+.fila{display:flex;gap:8px;align-items:center}
+.fila > *{flex:1}
+.aviso{background:var(--gold-soft);border-left:4px solid var(--gold);padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:15px}
+.oculto{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;
+  padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+.lista-edit .fila{margin-bottom:6px}
+.lista-edit .del{flex:none;width:40px;background:none;border:1px solid var(--line);border-radius:10px;height:42px;color:var(--red);cursor:pointer;font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kit del adscrito</h1>
+  <div class="sub" id="cabFecha"></div>
+</header>
+
+<div id="login" class="oculto">
+  <div class="card" style="max-width:420px;margin:30px auto">
+    <div style="text-align:center"><img src="icon.svg" alt="Peregrino" width="84" height="84" style="border-radius:20px"></div>
+    <h2 style="text-align:center;margin-top:14px" id="loginTitulo">Entrar</h2>
+    <form id="formLogin" autocomplete="on">
+      <div id="lgPaso1">
+        <label>Usuario</label><input id="lgUsuario" name="username" autocomplete="username" autocapitalize="none" required>
+        <label>Contraseña</label><input id="lgClave" name="password" type="password" autocomplete="current-password">
+      </div>
+      <div id="lgPaso2" class="oculto">
+        <p class="muted" id="lgExplica"></p>
+        <label>Contraseña nueva</label><input id="lgNueva" type="password" autocomplete="new-password">
+        <label>Repite la contraseña</label><input id="lgNueva2" type="password" autocomplete="new-password">
+      </div>
+      <div style="margin-top:14px"><button class="btn full" id="btnEntrar" type="submit">Entrar</button></div>
+      <p class="muted" id="lgError" style="color:var(--red)"></p>
+    </form>
+    <p class="muted" style="text-align:center">¿No tienes usuario? Pídeselo al director.</p>
+  </div>
+</div>
+
+<main>
+  <!-- ================= HOY ================= -->
+  <section id="v-hoy">
+    <div id="avisoCentro" class="aviso oculto"></div>
+
+    <div class="card">
+      <h2>Efemérides de hoy</h2>
+      <div id="efemerides"><p class="muted">Cargando…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Novedades del Padre</h2>
+      <div id="novedades"><p class="muted">Cargando…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Plan de vida de hoy</h2>
+      <div id="planHoy"></div>
+      <p class="muted" style="margin:10px 0 0">Solo para ayudarte a acordarte. Se guarda en tu móvil y se reinicia cada día.</p>
+    </div>
+
+    <div class="card">
+      <h2>Comidas</h2>
+      <p class="muted" style="margin-top:0">Pide la comida en el Libro de comidas de Mizar, con tu usuario de siempre.</p>
+      <a class="btn full" id="btnComidas" target="_blank" rel="noopener">🍽️ Pedir comida</a>
+    </div>
+  </section>
+
+  <!-- ================= REZAR ================= -->
+  <section id="v-rezar" class="oculto">
+    <div class="seg" id="segRezar">
+      <button data-s="preces" class="on">Preces</button>
+      <button data-s="oraciones">Oraciones</button>
+      <button data-s="confesion">Confesión</button>
+    </div>
+
+    <div id="r-preces">
+      <div class="lang" data-lang-toggle></div>
+      <div class="card"><div id="precesTexto" class="oracion"></div></div>
+    </div>
+
+    <div id="r-oraciones" class="oculto">
+      <div class="lang" data-lang-toggle></div>
+      <div id="oracionesLista"></div>
+    </div>
+
+    <div id="r-confesion" class="oculto">
+      <div class="card">
+        <h2>Los pasos de la confesión</h2>
+        <div class="pasos">
+          <div class="paso"><div class="n">1</div><div><b>Examen de conciencia</b><p>Ponte en presencia de Dios y repasa con calma desde tu última confesión.</p></div><div class="ic">🔍</div></div>
+          <div class="flecha">↓</div>
+          <div class="paso"><div class="n">2</div><div><b>Contrición y propósito</b><p>Duélete de tus pecados por amor a Dios y proponte no volver a caer.</p></div><div class="ic">💔</div></div>
+          <div class="flecha">↓</div>
+          <div class="paso"><div class="n">3</div><div><b>Decir los pecados</b><p>Confiésalos al sacerdote con claridad y sencillez, sin rodeos.</p></div><div class="ic">🗣️</div></div>
+          <div class="flecha">↓</div>
+          <div class="paso"><div class="n">4</div><div><b>Cumplir la penitencia</b><p>Haz cuanto antes lo que te indique el confesor y da gracias por el perdón.</p></div><div class="ic">🙏</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Para prepararla</h2>
+        <div class="item"><a href="https://opusdei.org/es-es/article/guia-visual-para-la-confesion/" target="_blank" rel="noopener">Guía visual para la confesión ↗</a><div class="muted">El cartel ilustrado de opusdei.org</div></div>
+        <div class="item"><a href="https://opusdei.org/es-es/article/examen-de-conciencia-para-la-confesion-adultos/" target="_blank" rel="noopener">Examen de conciencia para adultos ↗</a></div>
+        <div class="item"><a href="https://opusdei.org/es-es/article/examen-de-conciencia-para-la-confesion-jovenes/" target="_blank" rel="noopener">Examen de conciencia para jóvenes ↗</a></div>
+        <div class="item"><a href="https://opusdei.org/es/article/la-confesion-una-guia-breve/" target="_blank" rel="noopener">La Confesión: una guía paso a paso ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FORMACIÓN ================= -->
+  <section id="v-formacion" class="oculto">
+    <div class="card">
+      <details id="detGuion">
+        <summary>Guion breve para la charla fraterna</summary>
+        <div id="guionTexto" style="white-space:pre-wrap;margin-top:10px"></div>
+      </details>
+    </div>
+
+    <div id="formacionCandado"></div>
+    <div id="formacionNotas">
+      <div class="semana-nav">
+        <button id="semAnt" aria-label="Semana anterior">‹</button>
+        <div class="t"><div id="semTitulo"></div><div class="muted" id="semSub"></div></div>
+        <button id="semSig" aria-label="Semana siguiente">›</button>
+      </div>
+      <div class="card" id="mediosNotas"></div>
+      <p class="muted">Tus notas se guardan solo en este móvil. Nadie más puede verlas.</p>
+    </div>
+  </section>
+
+  <!-- ================= NOTAS DE ORACIÓN ================= -->
+  <section id="v-notas" class="oculto">
+    <div id="notasCandado"></div>
+    <div id="notasCuerpo">
+      <div class="card">
+        <h2>Mi oración</h2>
+        <textarea id="notaNueva" placeholder="Lo que el Señor te ha dicho hoy, un propósito, una luz…"></textarea>
+        <div style="margin-top:10px" class="fila">
+          <button class="btn" id="btnGuardarNota">Guardar</button>
+        </div>
+      </div>
+      <input id="buscarNotas" type="search" placeholder="Buscar en todas tus notas…" style="margin-bottom:14px">
+      <div class="card" id="listaNotas"></div>
+      <p class="muted">Se guardan solo en este móvil. Ponles un PIN en <b>Más → Privacidad</b>.</p>
+    </div>
+  </section>
+
+  <!-- ================= MÁS ================= -->
+  <section id="v-mas" class="oculto">
+    <div class="card">
+      <h2>Mi semana de formación</h2>
+      <p class="muted" style="margin-top:0">Qué día tienes cada medio. Ese día lo verás destacado en Formación.</p>
+      <div id="editMedios" class="lista-edit"></div>
+      <button class="btn sec" id="addMedio">+ Añadir medio</button>
+    </div>
+
+    <div class="card">
+      <h2>Plan de vida</h2>
+      <p class="muted" style="margin-top:0">Edita la lista a tu manera.</p>
+      <div id="editPlan" class="lista-edit"></div>
+      <button class="btn sec" id="addNorma">+ Añadir</button>
+    </div>
+
+    <div class="card">
+      <h2>Privacidad</h2>
+      <div id="pinEstado"></div>
+    </div>
+
+    <div class="card">
+      <h2>Copia de seguridad</h2>
+      <p class="muted" style="margin-top:0">Tus notas solo están en este móvil: si lo pierdes o borras la app, se pierden. De vez en cuando, guarda una copia en un sitio tuyo.</p>
+      <div class="fila">
+        <button class="btn sec" id="btnExportar">Descargar copia</button>
+        <label class="btn sec" style="margin:0;color:var(--ink)">Restaurar<input type="file" id="fileImportar" accept=".json,application/json" class="oculto"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lectura</h2>
+      <div class="fila">
+        <button class="btn sec" id="btnMenos">A−</button>
+        <button class="btn sec" id="btnMas">A+</button>
+        <button class="btn sec" id="btnOscuro">🌙 Modo noche</button>
+      </div>
+    </div>
+
+    <div class="card oculto" id="cardAdmin">
+      <h2>Usuarios (administrador)</h2>
+      <details>
+        <summary>+ Crear usuario</summary>
+        <label>Nombre</label><input id="nuNombre" placeholder="Ej.: Pablo García">
+        <label>Usuario</label><input id="nuUsuario" autocapitalize="none" autocomplete="off" placeholder="Ej.: pablo.garcia">
+        <label>Contraseña provisional</label><input id="nuClave" autocomplete="off" placeholder="Mínimo 6 caracteres">
+        <p class="muted">Al entrar por primera vez, la app le pedirá que la cambie por una suya.</p>
+        <label><input type="checkbox" id="nuAdmin" style="width:auto;margin-right:6px">También administrador</label>
+        <div style="margin-top:10px"><button class="btn" id="btnCrearUsuario">Crear usuario</button></div>
+      </details>
+      <div id="listaUsuarios" style="margin-top:10px"><p class="muted">Cargando…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Mi cuenta</h2>
+      <p style="margin-top:0" id="miCuenta"></p>
+      <details>
+        <summary>Cambiar mi contraseña</summary>
+        <label>Contraseña actual</label><input id="ccActual" type="password" autocomplete="current-password">
+        <label>Contraseña nueva</label><input id="ccNueva" type="password" autocomplete="new-password">
+        <label>Repite la nueva</label><input id="ccNueva2" type="password" autocomplete="new-password">
+        <div style="margin-top:10px"><button class="btn" id="btnCambiarClave">Cambiar</button></div>
+      </details>
+      <div style="margin-top:12px"><button class="btn peligro" id="btnSalir">Cerrar sesión</button></div>
+      <p class="muted">Al cerrar sesión, tus notas siguen en este móvil.</p>
+    </div>
+
+    <p class="muted" style="text-align:center">Kit del adscrito · Club Mizar</p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="hoy" class="on"><span class="ic">☀️</span>Hoy<span class="badge oculto" id="badgeHoy"></span></button>
+  <button data-v="rezar"><span class="ic">🕊️</span>Rezar</button>
+  <button data-v="formacion"><span class="ic">📖</span>Formación</button>
+  <button data-v="notas"><span class="ic">✍️</span>Mi oración</button>
+  <button data-v="mas"><span class="ic">⚙️</span>Más</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   CONFIGURACIÓN (puedes cambiar esto)
+   ========================================================= */
+const CONFIG = {
+  urlComidas: 'https://librocomidasmizar.github.io/',
+  // Dirección del script de Google (aplicación web)
+  servidor: 'https://script.google.com/macros/s/AKfycbyIVzo9h_IMT-t5j4t4Ui0KgttVb26x7EHV49dRGmdmsZasD9YrELe37ucOjNPkNyhc/exec'
+};
+
+const GUION_POR_DEFECTO =
+`1. Empieza en presencia de Dios, con una breve oración.
+2. Vida de piedad: cómo han ido el plan de vida, la oración y la Misa. Qué te ha costado más.
+3. Trabajo o estudio: si lo ofreces, si lo haces bien y con orden.
+4. Apostolado: los amigos que estás acercando a Dios. Algo concreto para esta semana.
+5. Familia y vida en el centro.
+6. Carácter y virtudes: tu lucha concreta de estos días.
+7. Formación: qué te ha llegado de los medios de la semana.
+8. Termina con uno o dos propósitos concretos hasta la próxima charla.`;
+
+const MEDIOS_POR_DEFECTO = [
+  { nombre: 'Charla fraterna', dia: '' },
+  { nombre: 'Charla del B10', dia: '' },
+  { nombre: 'Círculo', dia: '' },
+  { nombre: 'Meditación', dia: '' }
+];
+
+const PLAN_POR_DEFECTO = [
+  'Ofrecimiento de obras', 'Oración de la mañana', 'Santa Misa y Comunión', 'Ángelus',
+  'Preces', 'Lectura del Evangelio', 'Lectura espiritual', 'Visita al Santísimo',
+  'Santo Rosario', 'Oración de la tarde', 'Examen de conciencia', 'Tres avemarías'
+];
+
+/* =========================================================
+   ORACIONES DE SIEMPRE (español / latín)
+   ========================================================= */
+const AVE_ES = 'Dios te salve, María…';
+const AVE_LA = 'Ave María…';
+const ORACIONES = {
+  angelus: { titulo: 'Ángelus', es:
+`V. El Ángel del Señor anunció a María.
+R. Y concibió por obra y gracia del Espíritu Santo.
+${AVE_ES}
+
+V. He aquí la esclava del Señor.
+R. Hágase en mí según tu palabra.
+${AVE_ES}
+
+V. Y el Verbo se hizo carne.
+R. Y habitó entre nosotros.
+${AVE_ES}
+
+V. Ruega por nosotros, Santa Madre de Dios.
+R. Para que seamos dignos de alcanzar las promesas de nuestro Señor Jesucristo.
+
+Oremos. Derrama, Señor, tu gracia en nuestros corazones, para que, los que hemos conocido, por el anuncio del Ángel, la Encarnación de tu Hijo Jesucristo, por su Pasión y su Cruz seamos llevados a la gloria de la Resurrección. Por el mismo Jesucristo nuestro Señor. Amén.`,
+  la:
+`V. Angelus Domini nuntiavit Mariae.
+R. Et concepit de Spiritu Sancto.
+${AVE_LA}
+
+V. Ecce ancilla Domini.
+R. Fiat mihi secundum verbum tuum.
+${AVE_LA}
+
+V. Et Verbum caro factum est.
+R. Et habitavit in nobis.
+${AVE_LA}
+
+V. Ora pro nobis, sancta Dei Genetrix.
+R. Ut digni efficiamur promissionibus Christi.
+
+Oremus. Gratiam tuam, quaesumus, Domine, mentibus nostris infunde; ut qui, Angelo nuntiante, Christi Filii tui incarnationem cognovimus, per passionem eius et crucem ad resurrectionis gloriam perducamur. Per eundem Christum Dominum nostrum. Amen.` },
+
+  regina: { titulo: 'Regina Coeli', es:
+`Reina del cielo, alégrate, aleluya.
+Porque el que mereciste llevar en tu seno, aleluya.
+Ha resucitado, según predijo, aleluya.
+Ruega por nosotros a Dios, aleluya.
+
+V. Gózate y alégrate, Virgen María, aleluya.
+R. Porque verdaderamente ha resucitado el Señor, aleluya.
+
+Oremos. Oh Dios, que por la resurrección de tu Hijo, nuestro Señor Jesucristo, te has dignado dar la alegría al mundo, concédenos que por su Madre, la Virgen María, alcancemos los gozos de la vida eterna. Por el mismo Jesucristo nuestro Señor. Amén.`,
+  la:
+`Regina caeli, laetare, alleluia.
+Quia quem meruisti portare, alleluia.
+Resurrexit, sicut dixit, alleluia.
+Ora pro nobis Deum, alleluia.
+
+V. Gaude et laetare, Virgo Maria, alleluia.
+R. Quia surrexit Dominus vere, alleluia.
+
+Oremus. Deus, qui per resurrectionem Filii tui, Domini nostri Iesu Christi, mundum laetificare dignatus es: praesta, quaesumus, ut per eius Genetricem Virginem Mariam perpetuae capiamus gaudia vitae. Per eundem Christum Dominum nostrum. Amen.` },
+
+  acordaos: { titulo: 'Acordaos', es:
+`Acordaos, oh piadosísima Virgen María, que jamás se ha oído decir que ninguno de los que han acudido a vuestra protección, implorando vuestra asistencia y reclamando vuestro socorro, haya sido abandonado de vos. Animado con esta confianza, a vos también acudo, oh Madre, Virgen de las vírgenes, y aunque gimiendo bajo el peso de mis pecados, me atrevo a comparecer ante vuestra presencia soberana. No desechéis, oh Madre de Dios, mis humildes súplicas; antes bien, escuchadlas y acogedlas benignamente. Amén.`,
+  la:
+`Memorare, o piissima Virgo Maria, non esse auditum a saeculo, quemquam ad tua currentem praesidia, tua implorantem auxilia, tua petentem suffragia, esse derelictum. Ego tali animatus confidentia, ad te, Virgo virginum, Mater, curro, ad te venio, coram te gemens peccator assisto. Noli, Mater Verbi, verba mea despicere; sed audi propitia et exaudi. Amen.` },
+
+  comunion: { titulo: 'Comunión espiritual', es:
+`Yo quisiera, Señor, recibiros con aquella pureza, humildad y devoción con que os recibió vuestra Santísima Madre, con el espíritu y fervor de los santos.`,
+  la: null },
+
+  gloria: { titulo: 'Gloria', es:
+`Gloria al Padre, y al Hijo, y al Espíritu Santo.
+Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.`,
+  la:
+`Gloria Patri, et Filio, et Spiritui Sancto.
+Sicut erat in principio, et nunc et semper, et in saecula saeculorum. Amen.` },
+
+  senal: { titulo: 'Señal de la cruz', es:
+`Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.`,
+  la: `In nomine Patris, et Filii, et Spiritus Sancti. Amen.` },
+
+  padrenuestro: { titulo: 'Padrenuestro', es:
+`Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén.`,
+  la: `Pater noster, qui es in caelis, sanctificetur nomen tuum. Adveniat regnum tuum. Fiat voluntas tua, sicut in caelo et in terra. Panem nostrum quotidianum da nobis hodie, et dimitte nobis debita nostra, sicut et nos dimittimus debitoribus nostris. Et ne nos inducas in tentationem, sed libera nos a malo. Amen.` },
+
+  avemaria: { titulo: 'Avemaría', es:
+`Dios te salve, María, llena eres de gracia, el Señor es contigo; bendita tú eres entre todas las mujeres, y bendito es el fruto de tu vientre, Jesús. Santa María, Madre de Dios, ruega por nosotros, pecadores, ahora y en la hora de nuestra muerte. Amén.`,
+  la: `Ave Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus. Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen.` },
+
+  credo: { titulo: 'Credo (de los Apóstoles)', es:
+`Creo en Dios, Padre todopoderoso, Creador del cielo y de la tierra. Creo en Jesucristo, su único Hijo, nuestro Señor, que fue concebido por obra y gracia del Espíritu Santo, nació de santa María Virgen, padeció bajo el poder de Poncio Pilato, fue crucificado, muerto y sepultado, descendió a los infiernos, al tercer día resucitó de entre los muertos, subió a los cielos y está sentado a la derecha de Dios, Padre todopoderoso. Desde allí ha de venir a juzgar a vivos y muertos. Creo en el Espíritu Santo, la santa Iglesia católica, la comunión de los santos, el perdón de los pecados, la resurrección de la carne y la vida eterna. Amén.`,
+  la: `Credo in Deum Patrem omnipotentem, Creatorem caeli et terrae. Et in Iesum Christum, Filium eius unicum, Dominum nostrum, qui conceptus est de Spiritu Sancto, natus ex Maria Virgine, passus sub Pontio Pilato, crucifixus, mortuus, et sepultus, descendit ad inferos, tertia die resurrexit a mortuis, ascendit ad caelos, sedet ad dexteram Dei Patris omnipotentis, inde venturus est iudicare vivos et mortuos. Credo in Spiritum Sanctum, sanctam Ecclesiam catholicam, sanctorum communionem, remissionem peccatorum, carnis resurrectionem, vitam aeternam. Amen.` },
+
+  angel: { titulo: 'Al Ángel de la Guarda', es:
+`Ángel de Dios, que eres mi custodio, pues la bondad divina me ha encomendado a ti, ilumíname, guárdame, rígeme y gobiérname. Amén.`,
+  la: `Angele Dei, qui custos es mei, me, tibi commissum pietate superna, illumina, custodi, rege et guberna. Amen.` },
+
+  contricion: { titulo: 'Acto de contrición (Señor mío Jesucristo)', es:
+`Señor mío Jesucristo, Dios y Hombre verdadero, Creador, Padre y Redentor mío; por ser Vos quien sois, Bondad infinita, y porque os amo sobre todas las cosas, me pesa de todo corazón haberos ofendido; también me pesa porque podéis castigarme con las penas del infierno. Ayudado de vuestra divina gracia, propongo firmemente nunca más pecar, confesarme y cumplir la penitencia que me fuere impuesta. Amén.`,
+  la: null },
+
+  salve: { titulo: 'Salve', es:
+`Dios te salve, Reina y Madre de misericordia, vida, dulzura y esperanza nuestra; Dios te salve. A ti llamamos los desterrados hijos de Eva; a ti suspiramos, gimiendo y llorando, en este valle de lágrimas. Ea, pues, Señora, abogada nuestra, vuelve a nosotros esos tus ojos misericordiosos; y después de este destierro muéstranos a Jesús, fruto bendito de tu vientre. ¡Oh clementísima, oh piadosa, oh dulce Virgen María!
+
+V. Ruega por nosotros, santa Madre de Dios.
+R. Para que seamos dignos de alcanzar las promesas de nuestro Señor Jesucristo.`,
+  la: `Salve, Regina, mater misericordiae, vita, dulcedo, et spes nostra, salve. Ad te clamamus, exsules filii Hevae. Ad te suspiramus, gementes et flentes in hac lacrimarum valle. Eia, ergo, advocata nostra, illos tuos misericordes oculos ad nos converte. Et Iesum, benedictum fructum ventris tui, nobis post hoc exsilium ostende. O clemens, O pia, O dulcis Virgo Maria.
+
+V. Ora pro nobis, sancta Dei Genetrix.
+R. Ut digni efficiamur promissionibus Christi.` },
+
+  subtuum: { titulo: 'Bajo tu amparo', es:
+`Bajo tu amparo nos acogemos, santa Madre de Dios; no deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todo peligro, oh Virgen gloriosa y bendita.`,
+  la: `Sub tuum praesidium confugimus, sancta Dei Genetrix; nostras deprecationes ne despicias in necessitatibus; sed a periculis cunctis libera nos semper, Virgo gloriosa et benedicta.` },
+
+  bendita: { titulo: 'Bendita sea tu pureza', es:
+`Bendita sea tu pureza, y eternamente lo sea, pues todo un Dios se recrea en tan graciosa belleza. A ti, celestial Princesa, Virgen sagrada María, te ofrezco en este día alma, vida y corazón. Mírame con compasión, no me dejes, Madre mía.`,
+  la: null },
+
+  almacristi: { titulo: 'Alma de Cristo', es:
+`Alma de Cristo, santifícame.
+Cuerpo de Cristo, sálvame.
+Sangre de Cristo, embriágame.
+Agua del costado de Cristo, lávame.
+Pasión de Cristo, confórtame.
+¡Oh buen Jesús, óyeme!
+Dentro de tus llagas, escóndeme.
+No permitas que me aparte de ti.
+Del maligno enemigo, defiéndeme.
+En la hora de mi muerte, llámame.
+Y mándame ir a ti,
+para que con tus santos te alabe,
+por los siglos de los siglos. Amén.`,
+  la: `Anima Christi, sanctifica me.
+Corpus Christi, salva me.
+Sanguis Christi, inebria me.
+Aqua lateris Christi, lava me.
+Passio Christi, conforta me.
+O bone Iesu, exaudi me.
+Intra tua vulnera absconde me.
+Ne permittas me separari a te.
+Ab hoste maligno defende me.
+In hora mortis meae voca me.
+Et iube me venire ad te,
+ut cum Sanctis tuis laudem te
+in saecula saeculorum. Amen.` },
+
+  adoro: { titulo: 'Adoro te devote', es: null, la:
+`Adoro te devote, latens Deitas,
+quae sub his figuris vere latitas:
+tibi se cor meum totum subicit,
+quia te contemplans totum deficit.
+
+Visus, tactus, gustus in te fallitur,
+sed auditu solo tuto creditur;
+credo quidquid dixit Dei Filius:
+nil hoc verbo Veritatis verius.
+
+In cruce latebat sola Deitas,
+at hic latet simul et humanitas;
+ambo tamen credens atque confitens,
+peto quod petivit latro paenitens.
+
+Plagas, sicut Thomas, non intueor;
+Deum tamen meum te confiteor;
+fac me tibi semper magis credere,
+in te spem habere, te diligere.
+
+O memoriale mortis Domini!
+Panis vivus, vitam praestans homini!
+Praesta meae menti de te vivere
+et te illi semper dulce sapere.
+
+Pie pellicane, Iesu Domine,
+me immundum munda tuo sanguine,
+cuius una stilla salvum facere
+totum mundum quit ab omni scelere.
+
+Iesu, quem velatum nunc aspicio,
+oro, fiat illud quod tam sitio:
+ut te revelata cernens facie,
+visu sim beatus tuae gloriae. Amen.` },
+
+  veni: { titulo: 'Ven, Espíritu Santo', es:
+`Ven, Espíritu Santo, llena los corazones de tus fieles y enciende en ellos el fuego de tu amor.
+
+V. Envía tu Espíritu y serán creadas las cosas.
+R. Y renovarás la faz de la tierra.
+
+Oremos. Oh Dios, que has instruido los corazones de tus fieles con la luz del Espíritu Santo, concédenos que, guiados por este mismo Espíritu, obremos rectamente y gocemos siempre de su consuelo. Por Jesucristo nuestro Señor. Amén.`,
+  la: `Veni, Sancte Spiritus, reple tuorum corda fidelium, et tui amoris in eis ignem accende.
+
+V. Emitte Spiritum tuum et creabuntur.
+R. Et renovabis faciem terrae.
+
+Oremus. Deus, qui corda fidelium Sancti Spiritus illustratione docuisti, da nobis in eodem Spiritu recta sapere, et de eius semper consolatione gaudere. Per Christum Dominum nostrum. Amen.` },
+
+  difuntos: { titulo: 'Por los difuntos', es:
+`Dales, Señor, el descanso eterno, y brille para ellos la luz perpetua. Descansen en paz. Amén.`,
+  la: `Requiem aeternam dona eis, Domine, et lux perpetua luceat eis. Requiescant in pace. Amen.` }
+};
+
+const GRUPOS_ORACIONES = [
+  { titulo: 'Oraciones comunes', ids: ['senal', 'padrenuestro', 'avemaria', 'gloria', 'credo', 'angel', 'contricion'] },
+  { titulo: 'A la Virgen', ids: ['salve', 'subtuum', 'acordaos', 'bendita'] },
+  { titulo: 'Eucaristía', ids: ['comunion', 'almacristi', 'adoro'] },
+  { titulo: 'Espíritu Santo', ids: ['veni'] },
+  { titulo: 'Difuntos', ids: ['difuntos'] }
+];
+const URL_DEVOCIONARIO = 'https://opusdei.org/es/prayers/?pb1=es&pb2=latin';
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, def) { try { const v = localStorage.getItem('kit.' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch (e) { toast('No se ha podido guardar en el móvil'); } },
+  del(k) { try { localStorage.removeItem('kit.' + k); } catch (e) {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaLarga = d => `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200); }
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// Lunes de la semana ISO y número de semana
+function lunesDe(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return x; }
+function claveSemana(lunes) {
+  const t = new Date(lunes); t.setDate(t.getDate() + 3); // jueves de esa semana
+  const y = t.getFullYear(); const ene4 = new Date(y, 0, 4);
+  const n = 1 + Math.round(((t - lunesDe(ene4)) / 86400000) / 7);
+  return `${y}-S${pad(n)}`;
+}
+// Domingo de Pascua (algoritmo de Meeus)
+function pascua(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mes - 1, dia);
+}
+function esTiempoPascual(d) {
+  const p = pascua(d.getFullYear()); const pent = new Date(p); pent.setDate(p.getDate() + 49);
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return x >= p && x <= pent;
+}
+function formatoOracion(t) {
+  return esc(t).replace(/^(V\.|R\.)/gm, '<span class="vr">$1</span>');
+}
+
+/* =========================================================
+   NOTAS PRIVADAS (solo en el móvil, cifradas si hay PIN)
+   ========================================================= */
+const Notas = {
+  datos: null,      // { formacion: { '2026-S48': { 'Círculo': 'texto' } }, oracion: [ {id, fecha, texto} ] }
+  clave: null,      // CryptoKey cuando está desbloqueado con PIN
+  tienePin() { return !!LS.get('notasCifradas', null); },
+  bloqueado() { return this.tienePin() && !this.datos; },
+  vacio() { return { formacion: {}, oracion: [] }; },
+  cargarSinPin() { if (!this.tienePin()) this.datos = LS.get('notas', null) || this.vacio(); },
+  async derivar(pin, sal) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 200000, hash: 'SHA-256' }, base,
+      { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  },
+  b64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); },
+  unb64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); },
+  async desbloquear(pin) {
+    const c = LS.get('notasCifradas', null);
+    const key = await this.derivar(pin, this.unb64(c.sal));
+    try {
+      const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: this.unb64(c.iv) }, key, this.unb64(c.datos));
+      this.datos = JSON.parse(new TextDecoder().decode(plano)); this.clave = key; return true;
+    } catch (e) { return false; }
+  },
+  bloquear() { if (this.tienePin()) { this.datos = null; this.clave = null; } },
+  async guardar() {
+    if (!this.datos) return;
+    if (this.clave) {
+      const c = LS.get('notasCifradas', null);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.clave, new TextEncoder().encode(JSON.stringify(this.datos)));
+      LS.set('notasCifradas', { v: 1, sal: c.sal, iv: this.b64(iv), datos: this.b64(ct) });
+    } else {
+      LS.set('notas', this.datos);
+    }
+  },
+  async ponerPin(pin) {
+    const sal = crypto.getRandomValues(new Uint8Array(16));
+    this.clave = await this.derivar(pin, sal);
+    LS.set('notasCifradas', { v: 1, sal: this.b64(sal), iv: '', datos: '' });
+    await this.guardar();
+    LS.del('notas');
+  },
+  async quitarPin() {
+    if (!this.datos) return;
+    this.clave = null; LS.del('notasCifradas'); LS.set('notas', this.datos);
+  }
+};
+
+function pintarCandado(cont, alAbrir) {
+  cont.innerHTML = `<div class="card candado"><div class="ic">🔒</div>
+    <p>Tus notas están protegidas con PIN.</p>
+    <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••">
+    <button class="btn">Abrir</button><p class="muted err"></p></div>`;
+  const inp = cont.querySelector('input'), err = cont.querySelector('.err');
+  const ir = async () => {
+    if (!inp.value) return;
+    err.textContent = 'Comprobando…';
+    if (await Notas.desbloquear(inp.value)) { cont.innerHTML = ''; alAbrir(); }
+    else { err.textContent = 'PIN incorrecto'; inp.value = ''; inp.focus(); }
+  };
+  cont.querySelector('button').onclick = ir;
+  inp.onkeydown = e => { if (e.key === 'Enter') ir(); };
+  setTimeout(() => inp.focus(), 50);
+}
+
+// Bloqueo automático: si sales de la app más de 1 minuto
+let tSalida = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) tSalida = Date.now();
+  else if (Notas.tienePin() && Notas.datos && Date.now() - tSalida > 60000) { Notas.bloquear(); render(); }
+});
+
+/* =========================================================
+   SERVIDOR DEL CENTRO (script de Google)
+   ========================================================= */
+// Sesión: el token se guarda en el móvil; la contraseña nunca.
+let SESION = LS.get('sesion', null); // { token, perfil }
+
+class ErrorSesion extends Error {}
+async function api(accion, datos = {}) {
+  const r = await fetch(CONFIG.servidor, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita la comprobación CORS previa
+    body: JSON.stringify({ accion, token: SESION && SESION.token, ...datos })
+  });
+  const j = await r.json();
+  if (j.sesion === false) { cerrarSesion(true); throw new ErrorSesion(j.error); }
+  if (!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+
+function cfg() { return { servidor: CONFIG.servidor }; }
+
+let SERV = LS.get('cache', null); // última respuesta guardada para poder usarla sin conexión
+
+async function actualizar() {
+  if (!SESION) return;
+  try {
+    const j = await api('datos', { hoy: ymd(new Date()) });
+    SERV = j; LS.set('cache', j);
+    if (j.perfil) { SESION.perfil = j.perfil; LS.set('sesion', SESION); }
+  } catch (e) {
+    if (e instanceof ErrorSesion) return;
+    if (!SERV) toast('Sin conexión con el centro');
+  }
+  render();
+}
+
+/* ---------- Entrar ---------- */
+let modoLogin = 'entrar'; // 'entrar' | 'primera' | 'cambiar'
+function mostrarLogin(modo = 'entrar') {
+  modoLogin = modo;
+  $('#login').classList.remove('oculto'); $('main').classList.add('oculto'); $('#tabs').classList.add('oculto');
+  const p2 = modo !== 'entrar';
+  $('#lgPaso1').classList.toggle('oculto', modo === 'cambiar');
+  $('#lgPaso2').classList.toggle('oculto', !p2);
+  $('#lgClave').classList.toggle('oculto', modo === 'primera');
+  $('#lgClave').previousElementSibling.classList.toggle('oculto', modo === 'primera');
+  $('#loginTitulo').textContent = modo === 'entrar' ? 'Entrar' : 'Elige tu contraseña';
+  $('#lgExplica').textContent = modo === 'primera'
+    ? 'Es la primera vez que entras con este usuario. Elige tu contraseña (mínimo 6 caracteres).'
+    : 'Tienes una contraseña provisional. Elige una tuya (mínimo 6 caracteres).';
+  $('#btnEntrar').textContent = modo === 'entrar' ? 'Entrar' : 'Guardar y entrar';
+  $('#lgError').textContent = '';
+}
+function ocultarLogin() {
+  $('#login').classList.add('oculto'); $('main').classList.remove('oculto'); $('#tabs').classList.remove('oculto');
+}
+let claveProvisional = '';
+$('#formLogin').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('#lgError'); err.textContent = '';
+  const usuario = $('#lgUsuario').value.trim(), clave = $('#lgClave').value;
+  const btn = $('#btnEntrar'); btn.disabled = true;
+  try {
+    if (modoLogin === 'entrar') {
+      const j = await api('entrar', { usuario, clave });
+      if (j.primeraVez) { mostrarLogin('primera'); return; }
+      SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION);
+      if (j.perfil.debeCambiar) { claveProvisional = clave; mostrarLogin('cambiar'); return; }
+    } else {
+      const n1 = $('#lgNueva').value, n2 = $('#lgNueva2').value;
+      if (n1.length < 6) throw new Error('Mínimo 6 caracteres.');
+      if (n1 !== n2) throw new Error('Las contraseñas no coinciden.');
+      const j = modoLogin === 'primera'
+        ? await api('entrar', { usuario, nueva: n1 })
+        : await api('cambiarClave', { actual: claveProvisional, nueva: n1 });
+      SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION); claveProvisional = '';
+    }
+    $('#lgClave').value = $('#lgNueva').value = $('#lgNueva2').value = '';
+    ocultarLogin(); irA('hoy'); actualizar();
+  } catch (ex) {
+    err.textContent = ex.message || 'No se ha podido conectar.';
+  } finally { btn.disabled = false; }
+};
+function cerrarSesion(caducada) {
+  SESION = null; SERV = null; LS.del('sesion'); LS.del('cache');
+  Notas.bloquear();
+  mostrarLogin('entrar');
+  if (caducada) $('#lgError').textContent = 'Tu sesión ha caducado. Vuelve a entrar.';
+}
+
+/* =========================================================
+   PANTALLAS
+   ========================================================= */
+let vista = 'hoy';
+function irA(v) {
+  vista = v;
+  $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-' + v));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+  render();
+}
+$$('#tabs button').forEach(b => b.onclick = () => irA(b.dataset.v));
+
+function render() {
+  if (vista === 'hoy') pintarHoy();
+  if (vista === 'rezar') pintarRezar();
+  if (vista === 'formacion') pintarFormacion();
+  if (vista === 'notas') pintarNotas();
+  if (vista === 'mas') pintarMas();
+}
+
+/* ---------- HOY ---------- */
+function pintarHoy() {
+  const hoy = new Date();
+  $('#cabFecha').textContent = fechaLarga(hoy).replace(/^./, m => m.toUpperCase());
+  $('#btnComidas').href = CONFIG.urlComidas;
+
+  const aviso = SERV && SERV.contenido && SERV.contenido.aviso_del_centro;
+  $('#avisoCentro').classList.toggle('oculto', !aviso);
+  if (aviso) $('#avisoCentro').textContent = aviso;
+
+  // Efemérides
+  const ef = $('#efemerides');
+  const lista = SERV && SERV.efemerides ? (SERV.efemerides[ymd(hoy)] || []) : null;
+  if (!cfg().servidor) ef.innerHTML = '<p class="muted">Aparecerán al conectar con el centro.</p>';
+  else if (lista === null) ef.innerHTML = '<p class="muted">Cargando…</p>';
+  else if (!lista.length) ef.innerHTML = '<p class="muted">Hoy no hay efemérides.</p>';
+  else {
+    ef.innerHTML = lista.map((e, i) => `<div class="item"><p class="efem-t">${esc(e.titulo)}</p>
+      ${e.texto ? `<div class="efem-d ${e.texto.length > 320 ? 'recortado' : ''}" id="ef${i}">${esc(e.texto)}</div>
+      ${e.texto.length > 320 ? `<button class="link" data-ef="${i}">Leer más</button>` : ''}` : ''}</div>`).join('');
+    ef.querySelectorAll('[data-ef]').forEach(b => b.onclick = () => { $('#ef' + b.dataset.ef).classList.remove('recortado'); b.remove(); });
+  }
+
+  // Novedades del Padre
+  const nv = $('#novedades');
+  const nov = SERV && SERV.novedades ? SERV.novedades : null;
+  let vistas = LS.get('vistas', null);
+  if (nov && vistas === null) { vistas = nov.map(n => n.url); LS.set('vistas', vistas); } // la primera vez no marca todo como nuevo
+  vistas = vistas || [];
+  const nuevas = nov ? nov.filter(n => !vistas.includes(n.url)).length : 0;
+  $('#badgeHoy').textContent = nuevas; $('#badgeHoy').classList.toggle('oculto', !nuevas);
+  if (!cfg().servidor) nv.innerHTML = '<p class="muted">Aparecerán al conectar con el centro.</p>';
+  else if (!nov) nv.innerHTML = '<p class="muted">Cargando…</p>';
+  else if (!nov.length) nv.innerHTML = '<p class="muted">De momento no hay textos.</p>';
+  else {
+    nv.innerHTML = nov.slice(0, 8).map(n => `<div class="item">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener" data-url="${esc(n.url)}">${esc(n.titulo)}</a>
+      ${vistas.includes(n.url) ? '' : '<span class="nuevo">Nuevo</span>'}
+      ${n.fecha ? `<div class="muted">${esc(n.fecha)}</div>` : ''}</div>`).join('');
+    nv.querySelectorAll('a[data-url]').forEach(a => a.addEventListener('click', () => {
+      const v = LS.get('vistas', []); if (!v.includes(a.dataset.url)) { v.push(a.dataset.url); LS.set('vistas', v.slice(-300)); }
+      setTimeout(pintarHoy, 300);
+    }));
+  }
+
+  // Plan de vida
+  const plan = LS.get('plan', PLAN_POR_DEFECTO);
+  const marcas = LS.get('planHoy', {});
+  const hechas = marcas.dia === ymd(hoy) ? marcas.hechas : [];
+  $('#planHoy').innerHTML = plan.map((p, i) => `<div class="check ${hechas.includes(p) ? 'on' : ''}" data-p="${esc(p)}">
+    <div class="box">${hechas.includes(p) ? '✓' : ''}</div><span class="t">${esc(p)}</span></div>`).join('');
+  $$('#planHoy .check').forEach(el => el.onclick = () => {
+    const m = LS.get('planHoy', {}); let h = m.dia === ymd(new Date()) ? m.hechas : [];
+    const p = el.dataset.p; h = h.includes(p) ? h.filter(x => x !== p) : [...h, p];
+    LS.set('planHoy', { dia: ymd(new Date()), hechas: h }); pintarHoy();
+  });
+}
+
+/* ---------- REZAR ---------- */
+let idioma = LS.get('idioma', 'es');
+let subRezar = 'preces';
+$$('#segRezar button').forEach(b => b.onclick = () => { subRezar = b.dataset.s; pintarRezar(); });
+
+function pintarRezar() {
+  $$('#segRezar button').forEach(b => b.classList.toggle('on', b.dataset.s === subRezar));
+  ['preces', 'oraciones', 'confesion'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
+  $$('[data-lang-toggle]').forEach(el => {
+    el.innerHTML = `<button data-l="es" class="${idioma === 'es' ? 'on' : ''}">Español</button><button data-l="la" class="${idioma === 'la' ? 'on' : ''}">Latín</button>`;
+    el.querySelectorAll('button').forEach(b => b.onclick = () => { idioma = b.dataset.l; LS.set('idioma', idioma); pintarRezar(); });
+  });
+
+  // Preces: vienen de la hoja de contenido del centro
+  const cont = SERV && SERV.contenido || {};
+  const preces = idioma === 'la' ? cont.preces_la : cont.preces_es;
+  const botonesPreces = `<div style="font-family:var(--sans)">
+      <p class="muted" style="margin-top:0">Texto oficial de opusdei.org, preparado para el móvil.</p>
+      <a class="btn full" href="https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf" target="_blank" rel="noopener">🕊️ Rezar las Preces (latín y español)</a>
+      <a class="btn sec full" style="margin-top:8px" href="https://multimedia.opusdei.org/pdf/es/preces-mobile.pdf" target="_blank" rel="noopener">Solo en latín</a></div>`;
+  $('#precesTexto').innerHTML = preces ? formatoOracion(preces) + '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">' + botonesPreces : botonesPreces;
+
+  // Ángelus o Regina Coeli según el tiempo litúrgico, y luego el resto por grupos
+  const pascual = esTiempoPascual(new Date());
+  const textoDe = o => (idioma === 'la' ? (o.la || o.es) : (o.es || o.la));
+  const aviso = o => (idioma === 'la' && !o.la) ? '<p class="muted">Solo en español.</p>' : (idioma === 'es' && !o.es) ? '<p class="muted">Solo en latín.</p>' : '';
+  const principal = ORACIONES[pascual ? 'regina' : 'angelus'];
+  let html = `<div class="card"><h2>${principal.titulo}</h2>${pascual ? '<p class="muted">Tiempo de Pascua: se reza en lugar del Ángelus.</p>' : ''}<div class="oracion">${formatoOracion(textoDe(principal))}</div></div>`;
+  html += GRUPOS_ORACIONES.map(g => `<div class="card"><h2>${g.titulo}</h2>${g.ids.map(id => {
+    const o = ORACIONES[id];
+    return `<details class="item"><summary>${o.titulo}</summary>${aviso(o)}<div class="oracion" style="margin-top:8px">${formatoOracion(textoDe(o))}</div></details>`;
+  }).join('')}</div>`).join('');
+  html += `<div class="card"><h2>Devocionario completo</h2><p class="muted" style="margin-top:0">Todas las oraciones del devocionario de opusdei.org, en español y latín: Santísima Trinidad, adoración eucarística, antes y después de Misa, himnos, otras devociones…</p>
+    <a class="btn full" href="${URL_DEVOCIONARIO}" target="_blank" rel="noopener">📖 Abrir el devocionario</a></div>`;
+  $('#oracionesLista').innerHTML = html;
+}
+
+/* ---------- FORMACIÓN ---------- */
+let lunesVista = lunesDe(new Date());
+$('#semAnt').onclick = () => { lunesVista.setDate(lunesVista.getDate() - 7); pintarFormacion(); };
+$('#semSig').onclick = () => { lunesVista.setDate(lunesVista.getDate() + 7); pintarFormacion(); };
+
+function pintarFormacion() {
+  const cont = SERV && SERV.contenido || {};
+  $('#guionTexto').textContent = cont.guion_charla_fraterna || GUION_POR_DEFECTO;
+
+  if (Notas.bloqueado()) { $('#formacionNotas').classList.add('oculto'); pintarCandado($('#formacionCandado'), pintarFormacion); return; }
+  $('#formacionCandado').innerHTML = ''; $('#formacionNotas').classList.remove('oculto');
+  Notas.cargarSinPin();
+
+  const dom = new Date(lunesVista); dom.setDate(dom.getDate() + 6);
+  const clave = claveSemana(lunesVista);
+  const esEsta = ymd(lunesVista) === ymd(lunesDe(new Date()));
+  $('#semTitulo').textContent = esEsta ? 'Esta semana' : `Semana del ${lunesVista.getDate()} de ${MESES[lunesVista.getMonth()]}`;
+  $('#semSub').textContent = `${lunesVista.getDate()} ${MESES[lunesVista.getMonth()].slice(0, 3)} – ${dom.getDate()} ${MESES[dom.getMonth()].slice(0, 3)} ${dom.getFullYear()}`;
+
+  const medios = LS.get('medios', MEDIOS_POR_DEFECTO);
+  const sem = (Notas.datos.formacion[clave] = Notas.datos.formacion[clave] || {});
+  const hoyDia = DIAS[new Date().getDay()];
+  $('#mediosNotas').innerHTML = medios.map((m, i) => `<div class="medio ${esEsta && m.dia === hoyDia ? 'hoy' : ''}">
+      <div class="cab"><h3 style="margin:0 0 6px">${esc(m.nombre)}</h3><span class="dia">${m.dia ? (esEsta && m.dia === hoyDia ? 'Hoy' : m.dia) : ''}</span></div>
+      <textarea data-m="${esc(m.nombre)}" placeholder="Ideas, luces, propósitos…">${esc(sem[m.nombre] || '')}</textarea>
+      <div class="guardado" id="g${i}"></div></div>`).join('');
+  const guardar = debounce(async () => { await Notas.guardar(); }, 600);
+  $$('#mediosNotas textarea').forEach((ta, i) => ta.oninput = () => {
+    sem[ta.dataset.m] = ta.value; if (!ta.value) delete sem[ta.dataset.m];
+    guardar(); const g = $('#g' + i); g.textContent = 'Guardado'; clearTimeout(g._t); g._t = setTimeout(() => g.textContent = '', 1500);
+  });
+}
+
+/* ---------- MI ORACIÓN ---------- */
+function pintarNotas() {
+  if (Notas.bloqueado()) { $('#notasCuerpo').classList.add('oculto'); pintarCandado($('#notasCandado'), pintarNotas); return; }
+  $('#notasCandado').innerHTML = ''; $('#notasCuerpo').classList.remove('oculto');
+  Notas.cargarSinPin();
+  pintarListaNotas();
+}
+function pintarListaNotas() {
+  const q = $('#buscarNotas').value.trim().toLowerCase();
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const res = [];
+  Notas.datos.oracion.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach(n => {
+    if (!q || norm(n.texto).includes(norm(q))) res.push({ tipo: 'oracion', ...n });
+  });
+  if (q) { // también busca en las notas de formación
+    Object.entries(Notas.datos.formacion).sort((a, b) => b[0].localeCompare(a[0])).forEach(([sem, medios]) =>
+      Object.entries(medios).forEach(([m, t]) => { if (norm(t).includes(norm(q))) res.push({ tipo: 'formacion', fecha: sem, medio: m, texto: t }); }));
+  }
+  const fmt = f => { const d = new Date(f); return isNaN(d) ? f : `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
+  $('#listaNotas').innerHTML = res.length ? res.map(n => `<div class="nota">
+      <div class="f"><span>${n.tipo === 'formacion' ? `📖 ${esc(n.medio)} · ${esc(n.fecha.replace('-S', ' · semana '))}` : esc(fmt(n.fecha))}</span>
+      ${n.tipo === 'oracion' ? `<button class="link" style="color:var(--red);padding:0" data-del="${n.id}">Borrar</button>` : ''}</div>
+      <div class="x">${esc(n.texto)}</div></div>`).join('')
+    : `<p class="muted">${q ? 'Nada encontrado.' : 'Aún no has escrito nada.'}</p>`;
+  $$('#listaNotas [data-del]').forEach(b => b.onclick = async () => {
+    if (!confirmar('¿Borrar esta nota? No se puede recuperar.')) return;
+    Notas.datos.oracion = Notas.datos.oracion.filter(n => String(n.id) !== b.dataset.del);
+    await Notas.guardar(); pintarListaNotas();
+  });
+}
+function confirmar(t) { return window.confirm(t); }
+$('#buscarNotas').oninput = debounce(pintarListaNotas, 150);
+$('#btnGuardarNota').onclick = async () => {
+  const t = $('#notaNueva').value.trim(); if (!t) return;
+  Notas.datos.oracion.push({ id: Date.now(), fecha: new Date().toISOString(), texto: t });
+  await Notas.guardar(); $('#notaNueva').value = ''; toast('Guardada'); pintarListaNotas();
+};
+
+/* ---------- MÁS ---------- */
+function editorLista(cont, clave, def, tipo) {
+  const items = LS.get(clave, def);
+  cont.innerHTML = items.map((it, i) => tipo === 'medio'
+    ? `<div class="fila"><input value="${esc(it.nombre)}" data-i="${i}" data-c="nombre">
+        <select data-i="${i}" data-c="dia"><option value="">Día…</option>${DIAS.slice(1).concat('domingo').map(d => `<option ${it.dia === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+        <button class="del" data-x="${i}">×</button></div>`
+    : `<div class="fila"><input value="${esc(it)}" data-i="${i}"><button class="del" data-x="${i}">×</button></div>`).join('');
+  cont.querySelectorAll('input,select').forEach(el => el.onchange = () => {
+    const l = LS.get(clave, def).slice(); const i = +el.dataset.i;
+    if (tipo === 'medio') {
+      const viejo = l[i].nombre; l[i] = { ...l[i], [el.dataset.c]: el.value };
+      if (el.dataset.c === 'nombre' && Notas.datos && viejo !== el.value) { // mantiene las notas al renombrar
+        Object.values(Notas.datos.formacion).forEach(s => { if (s[viejo] != null) { s[el.value] = s[viejo]; delete s[viejo]; } }); Notas.guardar();
+      }
+    } else l[i] = el.value;
+    LS.set(clave, l.filter(x => tipo === 'medio' ? x.nombre.trim() : x.trim()));
+  });
+  cont.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const l = LS.get(clave, def).slice(); l.splice(+b.dataset.x, 1); LS.set(clave, l); editorLista(cont, clave, def, tipo);
+  });
+}
+$('#addMedio').onclick = () => { const l = LS.get('medios', MEDIOS_POR_DEFECTO).slice(); l.push({ nombre: 'Nuevo medio', dia: '' }); LS.set('medios', l); pintarMas(); };
+$('#addNorma').onclick = () => { const l = LS.get('plan', PLAN_POR_DEFECTO).slice(); l.push('Nueva norma'); LS.set('plan', l); pintarMas(); };
+
+function pintarMas() {
+  editorLista($('#editMedios'), 'medios', MEDIOS_POR_DEFECTO, 'medio');
+  editorLista($('#editPlan'), 'plan', PLAN_POR_DEFECTO, 'norma');
+  const pf = SESION && SESION.perfil;
+  $('#miCuenta').innerHTML = pf ? `${esc(pf.nombre || pf.usuario)} · usuario <b>${esc(pf.usuario)}</b>${pf.rol === 'admin' ? ' · administrador' : ''}` : '';
+  $('#cardAdmin').classList.toggle('oculto', !(pf && pf.rol === 'admin'));
+  if (pf && pf.rol === 'admin') cargarUsuarios();
+
+  const pe = $('#pinEstado');
+  if (!Notas.tienePin()) {
+    pe.innerHTML = `<p class="muted" style="margin-top:0">Pon un PIN y tus notas se guardarán cifradas: sin el PIN no se pueden leer, ni siquiera desde el navegador.</p>
+      <input id="pin1" type="password" inputmode="numeric" placeholder="PIN nuevo (mínimo 4 cifras)" maxlength="12">
+      <input id="pin2" type="password" inputmode="numeric" placeholder="Repite el PIN" maxlength="12" style="margin-top:8px">
+      <p class="muted">Si olvidas el PIN, no hay forma de recuperar las notas.</p>
+      <button class="btn" id="btnPin">Poner PIN</button>`;
+    $('#btnPin').onclick = async () => {
+      const a = $('#pin1').value, b = $('#pin2').value;
+      if (a.length < 4) return toast('Mínimo 4 cifras');
+      if (a !== b) return toast('Los PIN no coinciden');
+      Notas.cargarSinPin(); await Notas.ponerPin(a); toast('PIN puesto. Notas cifradas'); pintarMas();
+    };
+  } else if (Notas.bloqueado()) {
+    pe.innerHTML = '<p class="muted" style="margin-top:0">Notas protegidas con PIN 🔒. Ábrelas en Formación o Mi oración para cambiar el PIN.</p>';
+  } else {
+    pe.innerHTML = `<p style="margin-top:0">Notas protegidas con PIN 🔒</p><div class="fila">
+      <button class="btn sec" id="btnBloquear">Bloquear ahora</button><button class="btn peligro" id="btnQuitarPin">Quitar PIN</button></div>`;
+    $('#btnBloquear').onclick = () => { Notas.bloquear(); toast('Bloqueado'); pintarMas(); };
+    $('#btnQuitarPin').onclick = async () => { if (!confirmar('¿Quitar el PIN? Las notas dejarán de estar cifradas.')) return; await Notas.quitarPin(); pintarMas(); };
+  }
+}
+
+/* ---------- Mi cuenta ---------- */
+$('#btnSalir').onclick = () => { if (confirmar('¿Cerrar sesión en este móvil?')) cerrarSesion(); };
+$('#btnCambiarClave').onclick = async () => {
+  const a = $('#ccActual').value, n1 = $('#ccNueva').value, n2 = $('#ccNueva2').value;
+  if (n1.length < 6) return toast('Mínimo 6 caracteres');
+  if (n1 !== n2) return toast('Las contraseñas no coinciden');
+  try {
+    const j = await api('cambiarClave', { actual: a, nueva: n1 });
+    SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION);
+    $('#ccActual').value = $('#ccNueva').value = $('#ccNueva2').value = '';
+    toast('Contraseña cambiada');
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- Administrador: usuarios ---------- */
+async function cargarUsuarios() {
+  const cont = $('#listaUsuarios');
+  try {
+    const j = await api('listarUsuarios');
+    cont.innerHTML = j.usuarios.map(u => `<div class="item">
+      <div><b>${esc(u.nombre || u.usuario)}</b> <span class="muted">· ${esc(u.usuario)}${u.rol === 'admin' ? ' · admin' : ''}</span>
+        ${u.estado !== 'activo' ? '<span class="nuevo" style="background:var(--muted)">De baja</span>' : ''}
+        ${u.debeCambiar && u.estado === 'activo' ? '<span class="nuevo" style="background:var(--gold)">Sin estrenar</span>' : ''}</div>
+      <div class="muted">${u.ultimoAcceso ? 'Último acceso: ' + esc(u.ultimoAcceso) : 'Aún no ha entrado'}</div>
+      ${u.usuario !== SESION.perfil.usuario ? `<div class="fila" style="margin-top:6px">
+        <button class="btn sec" data-reset="${esc(u.usuario)}">Nueva contraseña</button>
+        <button class="btn sec" data-estado="${esc(u.usuario)}" data-activo="${u.estado === 'activo' ? 0 : 1}">${u.estado === 'activo' ? 'Dar de baja' : 'Reactivar'}</button></div>` : ''}
+    </div>`).join('') || '<p class="muted">No hay usuarios.</p>';
+    cont.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+      const c = prompt(`Contraseña provisional para ${b.dataset.reset} (mínimo 6). Tendrá que cambiarla al entrar:`);
+      if (!c) return;
+      try { await api('reiniciarClave', { usuario: b.dataset.reset, clave: c }); toast('Contraseña provisional puesta'); cargarUsuarios(); }
+      catch (e) { toast(e.message); }
+    });
+    cont.querySelectorAll('[data-estado]').forEach(b => b.onclick = async () => {
+      const activo = b.dataset.activo === '1';
+      if (!activo && !confirmar(`¿Dar de baja a ${b.dataset.estado}? No podrá entrar en la app.`)) return;
+      try { await api('cambiarEstado', { usuario: b.dataset.estado, activo }); cargarUsuarios(); }
+      catch (e) { toast(e.message); }
+    });
+  } catch (e) { cont.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+$('#btnCrearUsuario').onclick = async () => {
+  const datos = { nombre: $('#nuNombre').value.trim(), usuario: $('#nuUsuario').value.trim().toLowerCase(),
+    clave: $('#nuClave').value, rol: $('#nuAdmin').checked ? 'admin' : 'adscrito' };
+  if (!datos.usuario || datos.clave.length < 6) return toast('Pon usuario y una contraseña de 6 o más');
+  const b = $('#btnCrearUsuario'); b.disabled = true;
+  try {
+    await api('crearUsuario', datos);
+    toast(`Usuario ${datos.usuario} creado`);
+    $('#nuNombre').value = $('#nuUsuario').value = $('#nuClave').value = ''; $('#nuAdmin').checked = false;
+    cargarUsuarios();
+  } catch (e) { toast(e.message); } finally { b.disabled = false; }
+};
+
+// Copia de seguridad (archivo .json que se queda en tu móvil o donde tú lo guardes)
+$('#btnExportar').onclick = () => {
+  if (Notas.bloqueado()) return toast('Abre primero las notas con tu PIN');
+  Notas.cargarSinPin();
+  const datos = { app: 'kit-del-adscrito', version: 1, fecha: new Date().toISOString(), notas: Notas.datos,
+    medios: LS.get('medios', MEDIOS_POR_DEFECTO), plan: LS.get('plan', PLAN_POR_DEFECTO) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+  a.download = `kit-adscrito-copia-${ymd(new Date())}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#fileImportar').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (Notas.bloqueado()) { toast('Abre primero las notas con tu PIN'); e.target.value = ''; return; }
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'kit-del-adscrito') throw new Error();
+    if (!confirmar('¿Restaurar esta copia? Se juntará con lo que ya tienes.')) return;
+    Notas.cargarSinPin();
+    const ids = new Set(Notas.datos.oracion.map(n => n.id));
+    d.notas.oracion.forEach(n => { if (!ids.has(n.id)) Notas.datos.oracion.push(n); });
+    Object.entries(d.notas.formacion || {}).forEach(([s, m]) => { Notas.datos.formacion[s] = { ...m, ...(Notas.datos.formacion[s] || {}) }; });
+    if (d.medios) LS.set('medios', d.medios); if (d.plan) LS.set('plan', d.plan);
+    await Notas.guardar(); toast('Copia restaurada'); render();
+  } catch (err) { toast('Ese archivo no es una copia del kit'); }
+  e.target.value = '';
+};
+
+// Lectura
+function aplicarLectura() {
+  const l = LS.get('lectura', { fs: 17, oscuro: false });
+  document.documentElement.style.setProperty('--fs', l.fs + 'px');
+  document.body.classList.toggle('oscuro', l.oscuro);
+  $('#btnOscuro').textContent = l.oscuro ? '☀️ Modo día' : '🌙 Modo noche';
+}
+$('#btnMenos').onclick = () => { const l = LS.get('lectura', { fs: 17, oscuro: false }); l.fs = Math.max(14, l.fs - 1); LS.set('lectura', l); aplicarLectura(); };
+$('#btnMas').onclick = () => { const l = LS.get('lectura', { fs: 17, oscuro: false }); l.fs = Math.min(24, l.fs + 1); LS.set('lectura', l); aplicarLectura(); };
+$('#btnOscuro').onclick = () => { const l = LS.get('lectura', { fs: 17, oscuro: false }); l.oscuro = !l.oscuro; LS.set('lectura', l); aplicarLectura(); };
+
+/* =========================================================
+   ARRANQUE
+   ========================================================= */
+aplicarLectura();
+Notas.cargarSinPin();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); }
+else { LS.del('sesion'); SESION = null; mostrarLogin('entrar'); }
+</script>
+</body>
+</html>

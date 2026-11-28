@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#1d2a44"/>
+  <!-- camino -->
+  <path d="M70 430 Q256 395 442 430" fill="none" stroke="#b8913a" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <!-- bordón (bastón de peregrino) -->
+  <line x1="338" y1="118" x2="312" y2="422" stroke="#b8913a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="340" cy="150" r="13" fill="#b8913a"/>
+  <g fill="none" stroke="#f3ead6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- brazo de atrás -->
+    <path d="M246 214 L206 262 L196 300" stroke-width="26"/>
+    <!-- piernas -->
+    <path d="M238 318 L212 368 L182 410" stroke-width="30"/>
+    <path d="M238 318 L268 366 L276 414" stroke-width="30"/>
+    <!-- tronco -->
+    <path d="M252 200 L238 318" stroke-width="40"/>
+    <!-- brazo al bastón -->
+    <path d="M250 212 L292 252 L322 238" stroke-width="26"/>
+  </g>
+  <!-- mochila -->
+  <rect x="196" y="204" width="42" height="74" rx="14" transform="rotate(8 217 241)" fill="#b8913a"/>
+  <!-- cabeza y sombrero -->
+  <circle cx="262" cy="160" r="30" fill="#f3ead6"/>
+  <ellipse cx="262" cy="134" rx="54" ry="11" fill="#f3ead6"/>
+  <path d="M238 134 Q240 104 262 102 Q284 104 286 134 Z" fill="#f3ead6"/>
+</svg>
