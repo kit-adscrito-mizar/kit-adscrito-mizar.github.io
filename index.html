@@ -281,6 +281,7 @@ body.oscuro .ef-ver{color:var(--gold)}
       <button data-s="rosario">Rosario</button>
       <button data-s="confesion">Confesión</button>
       <button data-s="padre">Del Padre<span class="badge oculto" id="badgePadreSeg" style="position:static;margin-left:4px"></span></button>
+      <button data-s="lista">Lista</button>
     </div>
 
     <div id="r-preces">
@@ -315,6 +316,10 @@ body.oscuro .ef-ver{color:var(--gold)}
         <div class="item"><a href="https://opusdei.org/es-es/article/examen-de-conciencia-para-la-confesion-jovenes/" target="_blank" rel="noopener">Examen de conciencia para jóvenes ↗</a></div>
         <div class="item"><a href="https://opusdei.org/es/article/la-confesion-una-guia-breve/" target="_blank" rel="noopener">La Confesión: una guía paso a paso ↗</a></div>
       </div>
+    </div>
+    <div id="r-lista" class="oculto">
+      <div id="listaCandado"></div>
+      <div id="listaCuerpo"></div>
     </div>
     <div id="r-padre" class="oculto">
       <div class="card">
@@ -792,7 +797,7 @@ const Notas = {
   clave: null,      // CryptoKey cuando está desbloqueado con PIN
   tienePin() { return !!LS.get('notasCifradas', null); },
   bloqueado() { return this.tienePin() && !this.datos; },
-  vacio() { return { formacion: {}, oracion: [], propositos: {}, pendientes: [], examenes: {} }; },
+  vacio() { return { formacion: {}, oracion: [], propositos: {}, pendientes: [], examenes: {}, lista: [] }; },
   completar() { if (this.datos) { const v = this.vacio(); Object.keys(v).forEach(k => { if (this.datos[k] == null) this.datos[k] = v[k]; }); } },
   cargarSinPin() { if (!this.tienePin()) this.datos = LS.get('notas', null) || this.vacio(); this.completar(); },
   async derivar(pin, sal) {
@@ -1123,8 +1128,9 @@ $$('#segRezar button').forEach(b => b.onclick = () => { subRezar = b.dataset.s; 
 
 function pintarRezar() {
   $$('#segRezar button').forEach(b => b.classList.toggle('on', b.dataset.s === subRezar));
-  ['preces', 'oraciones', 'rosario', 'confesion', 'padre'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
+  ['preces', 'oraciones', 'rosario', 'confesion', 'padre', 'lista'].forEach(s => $('#r-' + s).classList.toggle('oculto', s !== subRezar));
   if (subRezar === 'rosario') { pintarRosario(); contarUso('rosario'); }
+  if (subRezar === 'lista') { pintarLista(); contarUso('lista'); }
   if (subRezar === 'padre') pintarPadre(); else pintarBadgePadre();
 
   // Preces: el PDF oficial (latín y castellano) incrustado
@@ -1145,6 +1151,45 @@ function pintarRezar() {
   html += `<div class="card"><h2>Devocionario completo</h2><p class="muted" style="margin-top:0">Todas las oraciones del devocionario de opusdei.org, en español y latín: Santísima Trinidad, adoración eucarística, antes y después de Misa, himnos, otras devociones…</p>
     <a class="btn full" href="${URL_DEVOCIONARIO}" target="_blank" rel="noopener">📖 Abrir el devocionario</a></div>`;
   $('#oracionesLista').innerHTML = html;
+}
+
+/* ---------- LISTA DE PERSONAS POR LAS QUE REZAR (solo en el móvil) ---------- */
+function pintarLista() {
+  const c = $('#listaCuerpo');
+  if (Notas.bloqueado()) { c.innerHTML = ''; pintarCandado($('#listaCandado'), pintarLista); return; }
+  $('#listaCandado').innerHTML = ''; Notas.cargarSinPin();
+  const hoy = ymd(new Date()), l = Notas.datos.lista;
+  const hechos = l.filter(x => x.rezado === hoy).length;
+  c.innerHTML = `<div class="card"><h2>Mi lista de oración</h2>
+      <p class="muted" style="margin-top:0">Las personas por las que quieres rezar: amigos, familia, gente a la que quieres acercar a Dios… Toca a cada uno cuando hayas rezado por él hoy.</p>
+      ${l.length ? `<p class="muted" style="margin:0 0 4px">Hoy: ${hechos} de ${l.length}</p>` : ''}
+      <div id="listaPers">${l.length ? l.map(x => `<div class="check ${x.rezado === hoy ? 'on' : ''}" data-id="${x.id}" style="align-items:flex-start">
+          <div class="box" style="margin-top:2px">${x.rezado === hoy ? '✓' : ''}</div>
+          <div style="flex:1"><span class="t" style="font-weight:600">${esc(x.nombre)}</span>${x.motivo ? `<div class="muted">${esc(x.motivo)}</div>` : ''}</div>
+          <button class="link" data-quitar="${x.id}" style="color:var(--red);padding:2px 0;font-size:14px" aria-label="Quitar">✕</button></div>`).join('')
+        : '<p class="muted">Aún no hay nadie en tu lista.</p>'}</div></div>
+    <div class="card"><h2>Añadir</h2>
+      <label style="margin-top:0">Nombre</label><input id="lsNombre" maxlength="80" placeholder="Ej.: Álvaro, mi abuela, los de mi clase…">
+      <label>Por qué (opcional)</label><input id="lsMotivo" maxlength="200" placeholder="Ej.: que se acerque a Dios; su salud; un examen…">
+      <div style="margin-top:10px"><button class="btn" id="lsAnadir">Añadir a la lista</button></div></div>
+    <p class="muted">Tu lista se guarda solo en este móvil. Nadie más puede verla.</p>`;
+  $$('#listaPers .check').forEach(el => el.onclick = async e => {
+    if (e.target.closest('[data-quitar]')) return;
+    const x = l.find(p => String(p.id) === el.dataset.id); x.rezado = x.rezado === hoy ? '' : hoy;
+    await Notas.guardar(); pintarLista();
+  });
+  $$('#listaPers [data-quitar]').forEach(b => b.onclick = async () => {
+    const x = l.find(p => String(p.id) === b.dataset.quitar);
+    if (!confirmar(`¿Quitar a ${x.nombre} de tu lista?`)) return;
+    Notas.datos.lista = l.filter(p => p !== x); await Notas.guardar(); pintarLista();
+  });
+  const anadir = async () => {
+    const nombre = $('#lsNombre').value.trim(); if (!nombre) return toast('Escribe un nombre');
+    Notas.datos.lista.push({ id: Date.now(), nombre, motivo: $('#lsMotivo').value.trim(), rezado: '' });
+    await Notas.guardar(); pintarLista(); toast('Añadido');
+  };
+  $('#lsAnadir').onclick = anadir;
+  $('#lsMotivo').onkeydown = e => { if (e.key === 'Enter') anadir(); };
 }
 
 /* ---------- FORMACIÓN ---------- */
@@ -1543,6 +1588,8 @@ function seccionExamenCharla(desde) {
    NOVEDADES DE LA APP (se enseñan una vez al arrancar tras actualizarse)
    ========================================================= */
 const NOVEDADES_APP = [
+  { v: 11, fecha: 'diciembre 2026', cosas: [
+    '🙏 Nueva pestaña <b>Lista</b> en Rezar: apunta las personas por las que quieres rezar y marca a quién has encomendado hoy. Solo la ves tú.' ] },
   { v: 10, fecha: 'diciembre 2026', cosas: [
     '🔍 <b>Examen de conciencia</b> de cada día, desde Hoy: das gracias, repasas el día, pides perdón y dejas el propósito para mañana.',
     '🗒️ Lo que marcas en el examen sale en <b>Preparar la charla fraterna</b>: lo que más se repite y lo que quieres comentar.',
@@ -1731,7 +1778,7 @@ $('#btnCrearUsuario').onclick = async () => {
 };
 
 /* ---------- Administrador: uso de la app ---------- */
-const NOMBRE_SECCION = { hoy: 'Hoy', rezar: 'Rezar', rosario: 'Rosario', formacion: 'Formación', charla: 'Preparar charla', examen: 'Examen', notas: 'Mi oración', mas: 'Más' };
+const NOMBRE_SECCION = { hoy: 'Hoy', rezar: 'Rezar', rosario: 'Rosario', formacion: 'Formación', charla: 'Preparar charla', examen: 'Examen', lista: 'Lista de oración', notas: 'Mi oración', mas: 'Más' };
 async function cargarUso() {
   const c = $('#usoDatos');
   try {
@@ -1774,6 +1821,7 @@ $('#fileImportar').onchange = async e => {
     d.notas.oracion.forEach(n => { if (!ids.has(n.id)) Notas.datos.oracion.push(n); });
     Object.entries(d.notas.formacion || {}).forEach(([s, m]) => { Notas.datos.formacion[s] = { ...m, ...(Notas.datos.formacion[s] || {}) }; });
     Notas.datos.examenes = { ...(d.notas.examenes || {}), ...Notas.datos.examenes };
+    { const ya = new Set(Notas.datos.lista.map(x => x.id)); (d.notas.lista || []).forEach(x => { if (!ya.has(x.id)) Notas.datos.lista.push(x); }); }
     Notas.datos.propositos = { ...(d.notas.propositos || {}), ...Notas.datos.propositos };
     if (d.medios) LS.set('medios', d.medios); if (d.plan) LS.set('plan', d.plan);
     await Notas.guardar(); toast('Copia restaurada'); render();
@@ -1799,7 +1847,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 10;
+const VERSION_APP = 11;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
