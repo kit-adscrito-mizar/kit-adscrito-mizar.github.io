@@ -164,7 +164,6 @@ body.oscuro .ef-ver{color:var(--gold)}
 .barra{height:8px;border-radius:4px;background:var(--gold)}
 .ch-sec h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
 .ch-nota{white-space:pre-wrap;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0}
-.preces-pdf{width:100%;height:72vh;border:0;border-radius:10px;background:#fff}
 /* Examen de conciencia */
 .ex-bloque h3{font-family:var(--serif);font-size:18px;margin:0 0 4px}
 .ex-paso{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
@@ -1133,13 +1132,8 @@ function pintarRezar() {
   if (subRezar === 'lista') { pintarLista(); contarUso('lista'); }
   if (subRezar === 'padre') pintarPadre(); else pintarBadgePadre();
 
-  // Preces: el PDF oficial (latín y castellano) incrustado
-  if (!$('#precesTexto').dataset.ok) {
-    $('#precesTexto').dataset.ok = '1';
-    $('#precesTexto').innerHTML = `<iframe class="preces-pdf" title="Preces (latín y castellano)" loading="lazy"
-        src="https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(URL_PRECES)}"></iframe>
-      <a class="btn sec full" style="margin-top:10px" href="${URL_PRECES}" target="_blank" rel="noopener">Abrir el PDF a pantalla completa</a>`;
-  }
+  // Preces: el PDF oficial (latín y castellano), dibujado en la propia app con pdf.js
+  if (!$('#precesTexto').dataset.ok) { $('#precesTexto').dataset.ok = '1'; pintarPreces(); }
 
   // Oraciones: castellano y, debajo, el latín. El Ángelus (o el Regina Coeli en Pascua) va en Oraciones comunes.
   const pascual = esTiempoPascual(new Date());
@@ -1151,6 +1145,50 @@ function pintarRezar() {
   html += `<div class="card"><h2>Devocionario completo</h2><p class="muted" style="margin-top:0">Todas las oraciones del devocionario de opusdei.org, en español y latín: Santísima Trinidad, adoración eucarística, antes y después de Misa, himnos, otras devociones…</p>
     <a class="btn full" href="${URL_DEVOCIONARIO}" target="_blank" rel="noopener">📖 Abrir el devocionario</a></div>`;
   $('#oracionesLista').innerHTML = html;
+}
+
+/* ---------- PRECES: PDF dibujado con pdf.js (sin el visor de Google, que fallaba a menudo) ---------- */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function cargarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((ok, mal) => {
+    const sc = document.createElement('script');
+    sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(pdfjsLib); };
+    sc.onerror = () => mal(new Error('No se pudo cargar pdf.js'));
+    document.head.appendChild(sc);
+  });
+}
+async function pintarPreces() {
+  const c = $('#precesTexto');
+  const boton = `<a class="btn sec full" style="margin-top:10px" href="${URL_PRECES}" target="_blank" rel="noopener">Abrir el PDF a pantalla completa</a>`;
+  c.innerHTML = '<p class="muted" style="text-align:center;margin:20px 0">Cargando las Preces…</p>' + boton;
+  try {
+    const lib = await cargarPdfJs();
+    // Primero la copia guardada en la propia app (funciona sin conexión); si no está, la de opusdei.org
+    let pdf = null;
+    for (const url of ['preces.pdf', URL_PRECES]) {
+      try { pdf = await lib.getDocument(url).promise; break; } catch (e) { /* probamos la siguiente */ }
+    }
+    if (!pdf) throw new Error('No se pudo abrir el PDF');
+    const hojas = document.createElement('div');
+    const ancho = Math.max(c.clientWidth, 280);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const pag = await pdf.getPage(i);
+      const vp0 = pag.getViewport({ scale: 1 });
+      const vp = pag.getViewport({ scale: ancho / vp0.width * dpr });
+      const cv = document.createElement('canvas');
+      cv.width = vp.width; cv.height = vp.height;
+      cv.style.cssText = 'width:100%;height:auto;display:block;background:#fff;border-radius:8px;margin-bottom:8px';
+      hojas.appendChild(cv);
+      await pag.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    }
+    c.innerHTML = ''; c.appendChild(hojas); c.insertAdjacentHTML('beforeend', boton);
+  } catch (e) {
+    c.dataset.ok = '';
+    c.innerHTML = `<p class="muted" style="text-align:center;margin:16px 0">No se han podido mostrar aquí las Preces${navigator.onLine ? '' : ' (no hay conexión)'}. Ábrelas con el botón:</p>` + boton;
+  }
 }
 
 /* ---------- LISTA DE PERSONAS POR LAS QUE REZAR (solo en el móvil) ---------- */
