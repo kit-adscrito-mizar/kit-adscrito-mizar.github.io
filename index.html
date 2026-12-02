@@ -165,6 +165,19 @@ body.oscuro .ef-ver{color:var(--gold)}
 .ch-sec h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
 .ch-nota{white-space:pre-wrap;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0}
 .preces-pdf{width:100%;height:72vh;border:0;border-radius:10px;background:#fff}
+/* Examen de conciencia */
+.ex-bloque h3{font-family:var(--serif);font-size:18px;margin:0 0 4px}
+.ex-paso{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+.ex-paso .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px}
+.ex-q{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+.ex-q:first-of-type{border-top:0}
+.ex-q .box{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;margin-top:1px}
+.ex-q.on .box{background:var(--gold);border-color:var(--gold)}
+.ex-rep{display:inline-block;background:var(--gold-soft);border-radius:8px;padding:3px 9px;margin:3px 4px 3px 0;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{max-width:440px;width:100%;margin:0;max-height:85vh;overflow:auto}
+.modal ul{padding-left:20px;margin:8px 0 14px}
+.modal li{margin:6px 0}
 .lista-edit .del{flex:none;width:40px;background:none;border:1px solid var(--line);border-radius:10px;height:42px;color:var(--red);cursor:pointer;font-size:18px}
 </style>
 </head>
@@ -205,6 +218,8 @@ body.oscuro .ef-ver{color:var(--gold)}
     <div id="efCard"></div>
 
     <div class="card" id="propCard"></div>
+
+    <button class="btn full sec" id="btnExamen" style="margin-bottom:14px">🔍 Examen de conciencia de hoy</button>
 
     <div class="card" id="intCard">
       <h2>Para encomendar</h2>
@@ -249,6 +264,13 @@ body.oscuro .ef-ver{color:var(--gold)}
     <p style="margin:0 0 8px"><button class="link" id="chVolver">← Formación</button></p>
     <div id="chCandado"></div>
     <div id="chCuerpo"></div>
+  </section>
+
+  <!-- ================= EXAMEN DE CONCIENCIA (desde Hoy) ================= -->
+  <section id="v-examen" class="oculto">
+    <p style="margin:0 0 8px"><button class="link" id="exVolver">← Hoy</button></p>
+    <div id="exCandado"></div>
+    <div id="exCuerpo"></div>
   </section>
 
   <!-- ================= REZAR ================= -->
@@ -422,7 +444,7 @@ body.oscuro .ef-ver{color:var(--gold)}
       <p class="muted">Al cerrar sesión, tus notas siguen en este móvil.</p>
     </div>
 
-    <p class="muted" style="text-align:center">Kit del adscrito · Club Mizar · versión 9</p>
+    <p class="muted" style="text-align:center">Kit del adscrito · Club Mizar · versión <span id="verApp"></span> · <button class="link" id="btnVerNovedades" style="font-size:13px;padding:0">Qué hay de nuevo</button></p>
   </section>
 </main>
 
@@ -434,6 +456,7 @@ body.oscuro .ef-ver{color:var(--gold)}
   <button data-v="mas"><span class="ic">⚙️</span>Más</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="modal oculto" id="modalNovedades"></div>
 
 <script>
 'use strict';
@@ -769,7 +792,7 @@ const Notas = {
   clave: null,      // CryptoKey cuando está desbloqueado con PIN
   tienePin() { return !!LS.get('notasCifradas', null); },
   bloqueado() { return this.tienePin() && !this.datos; },
-  vacio() { return { formacion: {}, oracion: [], propositos: {}, pendientes: [] }; },
+  vacio() { return { formacion: {}, oracion: [], propositos: {}, pendientes: [], examenes: {} }; },
   completar() { if (this.datos) { const v = this.vacio(); Object.keys(v).forEach(k => { if (this.datos[k] == null) this.datos[k] = v[k]; }); } },
   cargarSinPin() { if (!this.tienePin()) this.datos = LS.get('notas', null) || this.vacio(); this.completar(); },
   async derivar(pin, sal) {
@@ -927,7 +950,7 @@ $('#formLogin').onsubmit = async e => {
       SESION = { token: j.token, perfil: j.perfil }; LS.set('sesion', SESION); claveProvisional = ''; INVITACION = null;
     }
     $('#lgClave').value = $('#lgNueva').value = $('#lgNueva2').value = '';
-    ocultarLogin(); irA('hoy'); actualizar();
+    ocultarLogin(); irA('hoy'); actualizar(); avisarNovedades();
   } catch (ex) {
     err.textContent = ex.message || 'No se ha podido conectar.';
   } finally { btn.disabled = false; }
@@ -968,6 +991,9 @@ function pintarHoy() {
   $('#btnComidas').href = CONFIG.urlComidas;
   $('#cardComidas').classList.toggle('oculto', !(SESION && SESION.perfil && SESION.perfil.comida));
   pintarEvangelio(); pintarProposito(); pintarIntenciones();
+  { const ex = !Notas.bloqueado() && Notas.datos && Notas.datos.examenes && Notas.datos.examenes[diaExamen()];
+    const b = $('#btnExamen'); b.textContent = ex && ex.hecho ? '✓ Examen de hoy hecho · revisar' : '🔍 Examen de conciencia de hoy';
+    b.classList.toggle('sec', !(hoy.getHours() >= HORA_EXAMEN && !(ex && ex.hecho))); }
 
   const aviso = SERV && SERV.contenido && SERV.contenido.aviso_del_centro;
   $('#avisoCentro').classList.toggle('oculto', !aviso);
@@ -1255,11 +1281,13 @@ function pintarProposito() {
     ${noche ? `<p style="margin:10px 0 0">¿Cómo ha ido?</p>
       <div class="como">${['bien', 'regular', 'mal'].map(k => `<button data-como="${k}" class="${p.como === k ? 'on' : ''}">${comoTxt[k]}</button>`).join('')}</div>
       <textarea id="propNota" style="min-height:60px" placeholder="Una línea: qué ha pasado, qué pedir perdón, qué agradecer…">${esc(p.nota || '')}</textarea>
-      <div class="guardado" id="propOk"></div>`
+      <div class="guardado" id="propOk"></div>
+      <button class="btn full" style="margin-top:8px" id="propExamen">🔍 Hacer el examen de conciencia</button>`
     : `<p class="muted" style="margin:8px 0 0">Esta noche, a partir de las ${HORA_EXAMEN}:00, te preguntaré cómo ha ido.</p>
       <button class="link" id="propCambiar" style="font-size:14px">Cambiar</button>`}`;
   c.querySelectorAll('[data-como]').forEach(b => b.onclick = async () => { p.como = b.dataset.como; await Notas.guardar(); pintarProposito(); });
   const n = $('#propNota'); if (n) { const g = debounce(async () => { await Notas.guardar(); $('#propOk').textContent = 'Guardado'; }, 600); n.oninput = () => { p.nota = n.value; g(); }; }
+  const pe = $('#propExamen'); if (pe) pe.onclick = abrirExamen;
   const cb = $('#propCambiar'); if (cb) cb.onclick = async () => { delete Notas.datos.propositos[f]; await Notas.guardar(); pintarProposito(); setTimeout(() => { const t = $('#propTexto'); if (t) { t.value = p.texto; t.focus(); } }, 0); };
 }
 
@@ -1392,12 +1420,147 @@ function pintarCharla() {
     <div class="card"><h2>Preparar la charla fraterna</h2><p class="muted" style="margin:0">Lo que has apuntado estos 7 días, junto. Solo lo ves tú.</p></div>
     <div class="card ch-sec"><h3>Guion</h3><div style="white-space:pre-wrap">${esc(cont.guion_charla_fraterna || GUION_POR_DEFECTO)}</div></div>
     <div class="card ch-sec"><h3>Mis propósitos</h3>${props.length ? props.map(([f, p]) => `<div class="ch-nota"><span class="muted">${fc(f + 'T12:00:00')}${p.como ? ' · ' + comoTxt[p.como] : ''}</span><br>${esc(p.texto)}${p.nota ? `<br><span class="muted">${esc(p.nota)}</span>` : ''}</div>`).join('') : '<p class="muted">No has apuntado propósitos esta semana.</p>'}</div>
+    ${seccionExamenCharla(hace7)}
     <div class="card ch-sec"><h3>Lo que me ha dado luz en la formación</h3>${medios.length ? medios.map(x => `<div class="ch-nota"><b>${esc(x.m)}</b><br>${esc(x.t)}</div>`).join('') : '<p class="muted">Sin notas de formación estos días.</p>'}</div>
     <div class="card ch-sec"><h3>De mi oración</h3>${oracion.length ? oracion.map(n => `<div class="ch-nota"><span class="muted">${fc(n.fecha)}</span><br>${esc(n.texto)}</div>`).join('') : '<p class="muted">Sin notas de oración estos días.</p>'}</div>
     <div class="card ch-sec"><h3>Para decir en la charla</h3>
       <textarea id="chExtra" placeholder="Algo más que quieras contar: una dificultad, una alegría, una pregunta…">${esc(Notas.datos.charlaExtra || '')}</textarea><div class="guardado" id="chOk"></div></div>`;
   const g = debounce(async () => { await Notas.guardar(); $('#chOk').textContent = 'Guardado'; }, 600);
   $('#chExtra').oninput = e => { Notas.datos.charlaExtra = e.target.value; g(); };
+}
+
+/* =========================================================
+   EXAMEN DE CONCIENCIA DE CADA DÍA (solo en el móvil)
+   ========================================================= */
+// Cada pregunta tiene un id fijo; así se pueden contar las que más se repiten aunque cambie la redacción.
+const EXAMEN = [
+  { titulo: 'Con Dios', p: [
+    ['plan', '¿He vivido el plan de vida? ¿Con amor, o por rutina y con prisas?'],
+    ['oracion', '¿He hecho bien la oración y la Misa, metiéndome de verdad?'],
+    ['presencia', '¿Me he acordado de Dios durante el día? ¿He ofrecido lo que hacía?'],
+    ['confianza', '¿Me he abandonado en Dios o me he dejado llevar por la preocupación?'] ] },
+  { titulo: 'Con los demás', p: [
+    ['familia', '¿He servido en casa y en el centro, sin esperar que me lo pidan?'],
+    ['caridad', '¿He sido amable y paciente? ¿He criticado, me he quejado, he sido brusco?'],
+    ['apostolado', '¿He rezado por mis amigos? ¿He ayudado a alguno a acercarse a Dios?'],
+    ['sinceridad', '¿He sido sincero, sin medias verdades ni excusas?'] ] },
+  { titulo: 'En mí mismo', p: [
+    ['estudio', '¿He estudiado o trabajado bien, con orden y puntualidad, ofreciéndolo?'],
+    ['pereza', '¿Me he dejado llevar por la pereza o la comodidad? ¿Tiempo perdido con el móvil?'],
+    ['pureza', '¿He guardado la vista y el corazón?'],
+    ['soberbia', '¿Me he buscado a mí mismo: quedar bien, tener razón, compararme?'],
+    ['templanza', '¿He sabido decirme que no en algo pequeño: comida, caprichos, el sueño?'] ] }
+];
+const EXAMEN_TEXTO = Object.fromEntries(EXAMEN.flatMap(b => b.p));
+// Pasada la medianoche (hasta las 4) el examen sigue contando como del día anterior
+function diaExamen() { const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return ymd(d); }
+function abrirExamen() { contarUso('examen'); $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-examen')); window.scrollTo(0, 0); pintarExamen(); }
+$('#btnExamen').onclick = abrirExamen;
+$('#exVolver').onclick = () => irA('hoy');
+
+function pintarExamen() {
+  if (Notas.bloqueado()) { $('#exCuerpo').innerHTML = ''; pintarCandado($('#exCandado'), pintarExamen); return; }
+  $('#exCandado').innerHTML = ''; Notas.cargarSinPin();
+  const f = diaExamen(), d = new Date(f + 'T12:00:00');
+  const man = new Date(d); man.setDate(d.getDate() + 1); const fm = ymd(man);
+  const ex = Notas.datos.examenes[f] || { marcas: [] };
+  const prop = Notas.datos.propositos[f];
+  const propMan = Notas.datos.propositos[fm];
+  const comoTxt = { bien: 'Bien 🙂', regular: 'Regular 😐', mal: 'Me ha costado 😕' };
+  $('#exCuerpo').innerHTML = `
+    <div class="card"><h2>Examen de conciencia</h2>
+      <p style="margin:0 0 4px;font-family:var(--serif);font-size:18px">${fechaLarga(d).replace(/^./, m => m.toUpperCase())}</p>
+      <p class="muted" style="margin:0">Unos minutos, con calma. Lo que marques solo lo ves tú y te servirá para preparar la charla fraterna.</p></div>
+
+    <div class="card ex-bloque">
+      <div class="ex-paso"><div class="n">1</div><div><b>Ponte en presencia de Dios</b><p class="muted" style="margin:2px 0 0">Pídele luz al Espíritu Santo para verte como Él te ve.</p></div></div>
+      <div class="ex-paso" style="margin:0"><div class="n">2</div><div style="flex:1"><b>Da gracias</b><p class="muted" style="margin:2px 0 6px">Algo bueno de hoy por lo que agradecer.</p>
+        <textarea data-ex="gracias" style="min-height:56px" placeholder="Hoy le doy gracias por…">${esc(ex.gracias || '')}</textarea></div></div>
+    </div>
+
+    ${prop && prop.texto ? `<div class="card ex-bloque"><h3>Mi propósito de hoy</h3><div class="ch-nota" style="margin-top:4px">${esc(prop.texto)}</div>
+      <div class="como">${['bien', 'regular', 'mal'].map(k => `<button data-como="${k}" class="${prop.como === k ? 'on' : ''}">${comoTxt[k]}</button>`).join('')}</div></div>` : ''}
+
+    <div class="card"><div class="ex-paso" style="margin-bottom:6px"><div class="n">3</div><div><b>Repasa el día</b><p class="muted" style="margin:2px 0 0">Marca solo lo que hoy no ha ido bien o quieres cuidar más.</p></div></div>
+      ${EXAMEN.map(b => `<h2 style="margin:16px 0 2px">${b.titulo}</h2>${b.p.map(([id, t]) => `<div class="ex-q ${ex.marcas.includes(id) ? 'on' : ''}" data-q="${id}"><div class="box">${ex.marcas.includes(id) ? '!' : ''}</div><span>${esc(t)}</span></div>`).join('')}`).join('')}
+    </div>
+
+    <div class="card ex-bloque">
+      <div class="ex-paso" style="margin:0"><div class="n">4</div><div style="flex:1"><b>Pide perdón</b><p class="muted" style="margin:2px 0 6px">Con un acto de contrición. Si quieres, apunta en qué.</p>
+        <textarea data-ex="perdon" style="min-height:56px" placeholder="Señor, perdóname por…">${esc(ex.perdon || '')}</textarea>
+        <details class="item" style="padding-bottom:0"><summary>Acto de contrición</summary><div class="oracion" style="margin-top:6px;font-size:var(--fs)">${esc(ORACIONES.contricion.es)}</div></details></div></div>
+    </div>
+
+    <div class="card ex-bloque">
+      <div class="ex-paso" style="margin:0"><div class="n">5</div><div style="flex:1"><b>Propósito para mañana</b><p class="muted" style="margin:2px 0 6px">Uno, pequeño y concreto. Te saldrá mañana en Hoy.</p>
+        <textarea id="exPropMan" style="min-height:56px" placeholder="Mañana voy a…">${esc(propMan && propMan.texto || '')}</textarea></div></div>
+    </div>
+
+    <div class="card ex-bloque"><h3>Para la charla fraterna</h3>
+      <p class="muted" style="margin:0 0 6px">Algo de hoy que quieras comentar. Saldrá junto al resto cuando prepares la charla.</p>
+      <textarea data-ex="charla" style="min-height:56px" placeholder="Una dificultad, una alegría, una pregunta…">${esc(ex.charla || '')}</textarea></div>
+
+    <button class="btn full" id="exHecho" style="margin-bottom:6px">${ex.hecho ? '✓ Examen hecho' : 'Terminar el examen'}</button>
+    <div class="guardado" id="exOk" style="text-align:center"></div>
+    <p class="muted" style="text-align:center">Se guarda solo en este móvil.</p>`;
+
+  const asegurar = () => (Notas.datos.examenes[f] = Notas.datos.examenes[f] || ex);
+  const g = debounce(async () => { await Notas.guardar(); $('#exOk').textContent = 'Guardado'; setTimeout(() => { const o = $('#exOk'); if (o) o.textContent = ''; }, 1500); }, 600);
+  $$('#exCuerpo [data-ex]').forEach(ta => ta.oninput = () => { asegurar()[ta.dataset.ex] = ta.value; g(); });
+  $$('#exCuerpo .ex-q').forEach(el => el.onclick = () => {
+    const e = asegurar(), id = el.dataset.q; e.marcas = e.marcas.includes(id) ? e.marcas.filter(x => x !== id) : [...e.marcas, id];
+    const on = e.marcas.includes(id); el.classList.toggle('on', on); el.querySelector('.box').textContent = on ? '!' : ''; g();
+  });
+  $$('#exCuerpo [data-como]').forEach(b => b.onclick = () => { prop.como = b.dataset.como; $$('#exCuerpo [data-como]').forEach(x => x.classList.toggle('on', x === b)); g(); });
+  $('#exPropMan').oninput = e => { const t = e.target.value; if (t.trim()) Notas.datos.propositos[fm] = { ...(Notas.datos.propositos[fm] || {}), texto: t }; else delete Notas.datos.propositos[fm]; g(); };
+  $('#exHecho').onclick = async () => {
+    asegurar().hecho = true;
+    // Marca también "Examen de conciencia" en el plan de vida de hoy, si está en la lista
+    const plan = LS.get('plan', PLAN_POR_DEFECTO), norma = plan.find(p => /examen/i.test(p));
+    if (norma && f === ymd(new Date())) { const m = LS.get('planHoy', {}); const h = m.dia === f ? m.hechas : []; if (!h.includes(norma)) LS.set('planHoy', { dia: f, hechas: [...h, norma] }); }
+    await Notas.guardar(); toast('Examen guardado. ¡Buenas noches!'); irA('hoy');
+  };
+}
+
+// Resumen de los exámenes de la última semana para preparar la charla fraterna
+function seccionExamenCharla(desde) {
+  const dias = Object.entries(Notas.datos.examenes || {}).filter(([f]) => new Date(f + 'T12:00:00') >= desde).sort();
+  if (!dias.length) return `<div class="card ch-sec"><h3>De mi examen</h3><p class="muted">No has hecho el examen en la app estos días.</p></div>`;
+  const cuenta = {};
+  dias.forEach(([, e]) => (e.marcas || []).forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; }));
+  const top = Object.entries(cuenta).filter(([id]) => EXAMEN_TEXTO[id]).sort((a, b) => b[1] - a[1]);
+  const fc = f => { const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}`; };
+  const conTexto = dias.filter(([, e]) => (e.charla || '').trim() || (e.perdon || '').trim() || (e.gracias || '').trim());
+  return `<div class="card ch-sec"><h3>De mi examen</h3>
+    <p class="muted" style="margin:0 0 6px">${dias.length} ${dias.length === 1 ? 'día' : 'días'} con examen esta semana.</p>
+    ${top.length ? `<p style="margin:8px 0 4px"><b>Lo que más se repite</b></p>${top.slice(0, 5).map(([id, n]) => `<div class="ch-nota">${esc(EXAMEN_TEXTO[id])} <span class="muted">· ${n} ${n === 1 ? 'vez' : 'veces'}</span></div>`).join('')}` : '<p class="muted">No has marcado ningún punto a mejorar.</p>'}
+    ${conTexto.map(([f, e]) => `<div class="ch-nota"><span class="muted">${fc(f)}</span>${(e.charla || '').trim() ? `<br><b>Para comentar:</b> ${esc(e.charla)}` : ''}${(e.perdon || '').trim() ? `<br><span class="muted">Perdón:</span> ${esc(e.perdon)}` : ''}${(e.gracias || '').trim() ? `<br><span class="muted">Gracias:</span> ${esc(e.gracias)}` : ''}</div>`).join('')}</div>`;
+}
+
+/* =========================================================
+   NOVEDADES DE LA APP (se enseñan una vez al arrancar tras actualizarse)
+   ========================================================= */
+const NOVEDADES_APP = [
+  { v: 10, fecha: 'diciembre 2026', cosas: [
+    '🔍 <b>Examen de conciencia</b> de cada día, desde Hoy: das gracias, repasas el día, pides perdón y dejas el propósito para mañana.',
+    '🗒️ Lo que marcas en el examen sale en <b>Preparar la charla fraterna</b>: lo que más se repite y lo que quieres comentar.',
+    '✨ Cada vez que la app se actualice, al abrirla verás aquí qué hay de nuevo.' ] }
+];
+function mostrarNovedades(desde) {
+  const l = NOVEDADES_APP.filter(n => n.v > desde).sort((a, b) => b.v - a.v);
+  if (!l.length) return;
+  const m = $('#modalNovedades');
+  m.innerHTML = `<div class="card"><h2>${desde ? 'La app se ha actualizado' : 'Qué hay de nuevo'}</h2>
+    ${l.map(n => `<p class="muted" style="margin:8px 0 0">Versión ${n.v} · ${n.fecha}</p><ul>${n.cosas.map(c => `<li>${c}</li>`).join('')}</ul>`).join('')}
+    <button class="btn full" id="novOk">Entendido</button></div>`;
+  m.classList.remove('oculto');
+  const cerrar = () => { m.classList.add('oculto'); LS.set('versionVista', VERSION_APP); };
+  $('#novOk').onclick = cerrar;
+  m.onclick = e => { if (e.target === m) cerrar(); };
+}
+function avisarNovedades() {
+  const vista = LS.get('versionVista', 0);
+  if (vista < VERSION_APP) mostrarNovedades(vista);
 }
 
 /* =========================================================
@@ -1566,7 +1729,7 @@ $('#btnCrearUsuario').onclick = async () => {
 };
 
 /* ---------- Administrador: uso de la app ---------- */
-const NOMBRE_SECCION = { hoy: 'Hoy', rezar: 'Rezar', rosario: 'Rosario', formacion: 'Formación', charla: 'Preparar charla', notas: 'Mi oración', mas: 'Más' };
+const NOMBRE_SECCION = { hoy: 'Hoy', rezar: 'Rezar', rosario: 'Rosario', formacion: 'Formación', charla: 'Preparar charla', examen: 'Examen', notas: 'Mi oración', mas: 'Más' };
 async function cargarUso() {
   const c = $('#usoDatos');
   try {
@@ -1608,6 +1771,8 @@ $('#fileImportar').onchange = async e => {
     const ids = new Set(Notas.datos.oracion.map(n => n.id));
     d.notas.oracion.forEach(n => { if (!ids.has(n.id)) Notas.datos.oracion.push(n); });
     Object.entries(d.notas.formacion || {}).forEach(([s, m]) => { Notas.datos.formacion[s] = { ...m, ...(Notas.datos.formacion[s] || {}) }; });
+    Notas.datos.examenes = { ...(d.notas.examenes || {}), ...Notas.datos.examenes };
+    Notas.datos.propositos = { ...(d.notas.propositos || {}), ...Notas.datos.propositos };
     if (d.medios) LS.set('medios', d.medios); if (d.plan) LS.set('plan', d.plan);
     await Notas.guardar(); toast('Copia restaurada'); render();
   } catch (err) { toast('Ese archivo no es una copia del kit'); }
@@ -1632,7 +1797,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 9;
+const VERSION_APP = 10;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
@@ -1641,8 +1806,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   let recargada = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargada) { recargada = true; location.reload(); } });
 }
+$('#verApp').textContent = VERSION_APP;
+$('#btnVerNovedades').onclick = () => mostrarNovedades(0);
+// Quien instala la app por primera vez no necesita ver las novedades: empieza ya en la versión actual
+if (LS.get('versionVista', null) == null && !SESION) LS.set('versionVista', VERSION_APP);
 if (INVITACION) { LS.del('sesion'); SESION = null; mostrarLogin('invitacion'); }
-else if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); }
+else if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); avisarNovedades(); }
 else { LS.del('sesion'); SESION = null; mostrarLogin('entrar'); }
 </script>
 </body>
