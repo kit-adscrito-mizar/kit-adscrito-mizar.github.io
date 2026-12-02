@@ -1088,7 +1088,9 @@ $('#efVolver').onclick = () => irA('hoy');
 
 /* ---------- NOVEDADES DEL PADRE (en Rezar) ---------- */
 function vistasPadre() {
-  const nov = SERV && SERV.novedades ? SERV.novedades : null;
+  // Solo textos del Prelado (por si el servidor cuela alguna noticia del Santo Padre u otra)
+  const esDelPrelado = n => /prelad|ocariz|oc\u00e1riz/i.test((n.titulo || '') + ' ' + (n.url || ''));
+  const nov = SERV && SERV.novedades ? SERV.novedades.filter(esDelPrelado) : null;
   let v = LS.get('vistas', null);
   if (nov && v === null) { v = nov.map(n => n.url); LS.set('vistas', v); } // la primera vez no marca todo como nuevo
   return { nov, vistas: v || [] };

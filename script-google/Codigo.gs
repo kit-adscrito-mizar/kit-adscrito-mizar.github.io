@@ -21,7 +21,8 @@ const AJUSTES = {
     ['https://opusdei.org/es-es/article/carta-prelado-opus-dei-contemplacion/', 'Carta del Prelado (16 octubre 2026) | Contemplación', '16/10/2026'],
     ['https://opusdei.org/es-es/article/video-mensaje-prelado-2-octubre-2026-contemplativos/', 'Vídeo del Prelado (2 octubre 2026)', '02/10/2026']
   ],
-  FILTRO_PADRE: /prelad|padre|ocariz|ocáriz|carta-del|mensaje-del|homil/i,
+  // Solo textos del Prelado. Ojo: "Padre" a secas también coge noticias del Santo Padre (el Papa)
+  FILTRO_PADRE: /prelad|ocariz|oc\u00e1riz/i,
   DIAS_EFEMERIDES: 7,
   MAX_NOVEDADES: 40,
   HORA_REVISION: 7,
