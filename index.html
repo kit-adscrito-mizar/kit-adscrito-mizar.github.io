@@ -1158,38 +1158,18 @@ function pintarLista() {
   const c = $('#listaCuerpo');
   if (Notas.bloqueado()) { c.innerHTML = ''; pintarCandado($('#listaCandado'), pintarLista); return; }
   $('#listaCandado').innerHTML = ''; Notas.cargarSinPin();
-  const hoy = ymd(new Date()), l = Notas.datos.lista;
-  const hechos = l.filter(x => x.rezado === hoy).length;
+  // Si alguien llegó a usar la lista con nombres sueltos, se pasa a texto
+  if (Notas.datos.lista && Notas.datos.lista.length) {
+    const viejo = Notas.datos.lista.map(x => x.nombre + (x.motivo ? ' — ' + x.motivo : '')).join('\n');
+    Notas.datos.listaTexto = [Notas.datos.listaTexto, viejo].filter(Boolean).join('\n');
+    Notas.datos.lista = []; Notas.guardar();
+  }
   c.innerHTML = `<div class="card"><h2>Mi lista de oración</h2>
-      <p class="muted" style="margin-top:0">Las personas por las que quieres rezar: amigos, familia, gente a la que quieres acercar a Dios… Toca a cada uno cuando hayas rezado por él hoy.</p>
-      ${l.length ? `<p class="muted" style="margin:0 0 4px">Hoy: ${hechos} de ${l.length}</p>` : ''}
-      <div id="listaPers">${l.length ? l.map(x => `<div class="check ${x.rezado === hoy ? 'on' : ''}" data-id="${x.id}" style="align-items:flex-start">
-          <div class="box" style="margin-top:2px">${x.rezado === hoy ? '✓' : ''}</div>
-          <div style="flex:1"><span class="t" style="font-weight:600">${esc(x.nombre)}</span>${x.motivo ? `<div class="muted">${esc(x.motivo)}</div>` : ''}</div>
-          <button class="link" data-quitar="${x.id}" style="color:var(--red);padding:2px 0;font-size:14px" aria-label="Quitar">✕</button></div>`).join('')
-        : '<p class="muted">Aún no hay nadie en tu lista.</p>'}</div></div>
-    <div class="card"><h2>Añadir</h2>
-      <label style="margin-top:0">Nombre</label><input id="lsNombre" maxlength="80" placeholder="Ej.: Álvaro, mi abuela, los de mi clase…">
-      <label>Por qué (opcional)</label><input id="lsMotivo" maxlength="200" placeholder="Ej.: que se acerque a Dios; su salud; un examen…">
-      <div style="margin-top:10px"><button class="btn" id="lsAnadir">Añadir a la lista</button></div></div>
-    <p class="muted">Tu lista se guarda solo en este móvil. Nadie más puede verla.</p>`;
-  $$('#listaPers .check').forEach(el => el.onclick = async e => {
-    if (e.target.closest('[data-quitar]')) return;
-    const x = l.find(p => String(p.id) === el.dataset.id); x.rezado = x.rezado === hoy ? '' : hoy;
-    await Notas.guardar(); pintarLista();
-  });
-  $$('#listaPers [data-quitar]').forEach(b => b.onclick = async () => {
-    const x = l.find(p => String(p.id) === b.dataset.quitar);
-    if (!confirmar(`¿Quitar a ${x.nombre} de tu lista?`)) return;
-    Notas.datos.lista = l.filter(p => p !== x); await Notas.guardar(); pintarLista();
-  });
-  const anadir = async () => {
-    const nombre = $('#lsNombre').value.trim(); if (!nombre) return toast('Escribe un nombre');
-    Notas.datos.lista.push({ id: Date.now(), nombre, motivo: $('#lsMotivo').value.trim(), rezado: '' });
-    await Notas.guardar(); pintarLista(); toast('Añadido');
-  };
-  $('#lsAnadir').onclick = anadir;
-  $('#lsMotivo').onkeydown = e => { if (e.key === 'Enter') anadir(); };
+      <textarea id="listaTexto" style="min-height:55vh" placeholder="Las personas por las que quieres rezar…">${esc(Notas.datos.listaTexto || '')}</textarea>
+      <div class="guardado" id="listaOk"></div>
+      <p class="muted" style="margin:4px 0 0">Se guarda solo en este móvil.</p></div>`;
+  const g = debounce(async () => { await Notas.guardar(); $('#listaOk').textContent = 'Guardado'; }, 600);
+  $('#listaTexto').oninput = e => { Notas.datos.listaTexto = e.target.value; $('#listaOk').textContent = ''; g(); };
 }
 
 /* ---------- FORMACIÓN ---------- */
@@ -1589,7 +1569,7 @@ function seccionExamenCharla(desde) {
    ========================================================= */
 const NOVEDADES_APP = [
   { v: 11, fecha: 'diciembre 2026', cosas: [
-    '🙏 Nueva pestaña <b>Lista</b> en Rezar: apunta las personas por las que quieres rezar y marca a quién has encomendado hoy. Solo la ves tú.' ] },
+    '🙏 Nueva pestaña <b>Lista</b> en Rezar: escribe las personas por las que quieres rezar. Solo la ves tú.' ] },
   { v: 10, fecha: 'diciembre 2026', cosas: [
     '🔍 <b>Examen de conciencia</b> de cada día, desde Hoy: das gracias, repasas el día, pides perdón y dejas el propósito para mañana.',
     '🗒️ Lo que marcas en el examen sale en <b>Preparar la charla fraterna</b>: lo que más se repite y lo que quieres comentar.',
@@ -1821,7 +1801,7 @@ $('#fileImportar').onchange = async e => {
     d.notas.oracion.forEach(n => { if (!ids.has(n.id)) Notas.datos.oracion.push(n); });
     Object.entries(d.notas.formacion || {}).forEach(([s, m]) => { Notas.datos.formacion[s] = { ...m, ...(Notas.datos.formacion[s] || {}) }; });
     Notas.datos.examenes = { ...(d.notas.examenes || {}), ...Notas.datos.examenes };
-    { const ya = new Set(Notas.datos.lista.map(x => x.id)); (d.notas.lista || []).forEach(x => { if (!ya.has(x.id)) Notas.datos.lista.push(x); }); }
+    if (d.notas.listaTexto && !(Notas.datos.listaTexto || '').includes(d.notas.listaTexto)) Notas.datos.listaTexto = [Notas.datos.listaTexto, d.notas.listaTexto].filter(Boolean).join('\n');
     Notas.datos.propositos = { ...(d.notas.propositos || {}), ...Notas.datos.propositos };
     if (d.medios) LS.set('medios', d.medios); if (d.plan) LS.set('plan', d.plan);
     await Notas.guardar(); toast('Copia restaurada'); render();
