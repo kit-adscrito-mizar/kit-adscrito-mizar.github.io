@@ -1551,9 +1551,8 @@ function pintarExamen() {
     </div>
 
     <div class="card ex-bloque">
-      <div class="ex-paso" style="margin:0"><div class="n">4</div><div style="flex:1"><b>Pide perdón</b><p class="muted" style="margin:2px 0 6px">Con un acto de contrición. Si quieres, apunta en qué.</p>
-        <textarea data-ex="perdon" style="min-height:56px" placeholder="Señor, perdóname por…">${esc(ex.perdon || '')}</textarea>
-        <details class="item" style="padding-bottom:0"><summary>Acto de contrición</summary><div class="oracion" style="margin-top:6px;font-size:var(--fs)">${esc(ORACIONES.contricion.es)}</div></details></div></div>
+      <div class="ex-paso" style="margin:0"><div class="n">4</div><div style="flex:1"><b>Pide perdón</b><p class="muted" style="margin:2px 0 6px">Si quieres, apunta en qué. Al final rezarás el acto de contrición.</p>
+        <textarea data-ex="perdon" style="min-height:56px" placeholder="Señor, perdóname por…">${esc(ex.perdon || '')}</textarea></div></div>
     </div>
 
     <div class="card ex-bloque">
@@ -1564,6 +1563,9 @@ function pintarExamen() {
     <div class="card ex-bloque"><h3>Para la charla fraterna</h3>
       <p class="muted" style="margin:0 0 6px">Algo de hoy que quieras comentar. Saldrá junto al resto cuando prepares la charla.</p>
       <textarea data-ex="charla" style="min-height:56px" placeholder="Una dificultad, una alegría, una pregunta…">${esc(ex.charla || '')}</textarea></div>
+
+    <div class="card ex-bloque"><h3>Acto de contrición</h3>
+      <div class="oracion" style="margin-top:6px;font-size:var(--fs)">${esc(ORACIONES.contricion.es)}</div></div>
 
     <button class="btn full" id="exHecho" style="margin-bottom:6px">${ex.hecho ? '✓ Examen hecho' : 'Terminar el examen'}</button>
     <div class="guardado" id="exOk" style="text-align:center"></div>

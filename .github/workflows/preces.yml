@@ -1,0 +1,27 @@
+# Guarda en la app una copia del PDF oficial de las Preces.
+# opusdei.org no deja que otra web lea su PDF directamente (por eso no se veían),
+# así que la app lo necesita en su propio sitio. Se ejecuta al subir este archivo
+# y, si algún día cambian el PDF, se puede relanzar a mano desde la pestaña Actions.
+name: Copia de las Preces
+on:
+  push:
+    paths: ['.github/workflows/preces.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar el PDF
+        run: |
+          curl -fsSL --retry 3 -A "Mozilla/5.0" -o preces.nuevo.pdf https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pdf
+          head -c 5 preces.nuevo.pdf | grep -q '%PDF' || { echo "No es un PDF"; exit 1; }
+          mv preces.nuevo.pdf preces.pdf
+      - name: Guardar si ha cambiado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preces.pdf
+          git diff --cached --quiet || { git commit -m "Preces: copia del PDF oficial"; git push; }
