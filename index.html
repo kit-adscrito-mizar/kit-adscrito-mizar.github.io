@@ -86,6 +86,13 @@ body.oscuro nav.tabs button.on{color:var(--gold)}
 .nota{padding:12px 0;border-top:1px solid var(--line)}
 .nota .f{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
 .nota .x{white-space:pre-wrap;margin-top:4px}
+.nota .acc{display:flex;gap:14px;flex:none}
+.nota .acc .link{padding:0;font-size:13px}
+.nota textarea{margin-top:6px;min-height:120px}
+.nota .ed{font-size:12px;color:var(--muted);margin-top:4px}
+.filtros{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filtros button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.filtros button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .candado{text-align:center;padding:30px 10px}
 .candado .ic{font-size:44px}
 .pin{letter-spacing:8px;text-align:center;font-size:24px;max-width:220px;margin:12px auto;display:block}
@@ -367,6 +374,10 @@ body.oscuro .ef-ver{color:var(--gold)}
         <div style="margin-top:10px" class="fila">
           <button class="btn" id="btnGuardarNota">Guardar</button>
         </div>
+      </div>
+      <h2 style="margin:18px 0 8px">Mis notas</h2>
+      <div class="filtros" id="filtrosNotas">
+        <button data-f="todas" class="on">Todas</button><button data-f="oracion">Oración</button><button data-f="formacion">Formación</button>
       </div>
       <input id="buscarNotas" type="search" placeholder="Buscar en todas tus notas…" style="margin-bottom:14px">
       <div class="card" id="listaNotas"></div>
@@ -1257,28 +1268,64 @@ function pintarNotas() {
   pintarPendientes();
   pintarListaNotas();
 }
+let filtroNotas = 'todas', notaEditando = null;
+$$('#filtrosNotas button').forEach(b => b.onclick = () => {
+  filtroNotas = b.dataset.f; notaEditando = null;
+  $$('#filtrosNotas button').forEach(x => x.classList.toggle('on', x === b)); pintarListaNotas();
+});
+// Banco de notas: las de oración y las de formación, todas reeditables
 function pintarListaNotas() {
   const q = $('#buscarNotas').value.trim().toLowerCase();
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const res = [];
-  Notas.datos.oracion.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach(n => {
-    if (!q || norm(n.texto).includes(norm(q))) res.push({ tipo: 'oracion', ...n });
-  });
-  if (q) { // también busca en las notas de formación
-    Object.entries(Notas.datos.formacion).sort((a, b) => b[0].localeCompare(a[0])).forEach(([sem, medios]) =>
-      Object.entries(medios).forEach(([m, t]) => { if (norm(t).includes(norm(q))) res.push({ tipo: 'formacion', fecha: sem, medio: m, texto: t }); }));
-  }
+  if (filtroNotas !== 'formacion') Notas.datos.oracion.forEach(n =>
+    res.push({ tipo: 'oracion', key: 'o:' + n.id, orden: n.fecha, ...n }));
+  if (filtroNotas !== 'oracion') Object.entries(Notas.datos.formacion).forEach(([sem, medios]) =>
+    Object.entries(medios).forEach(([m, t]) => { if ((t || '').trim()) res.push({ tipo: 'formacion', key: 'f:' + sem + '|' + m, orden: lunesDeClave(sem), sem, medio: m, texto: t, editada: (Notas.datos.formacionEd || {})[sem + '|' + m] }); }));
+  const lista = res.filter(n => !q || norm(n.texto).includes(norm(q)) || (n.medio && norm(n.medio).includes(norm(q))))
+    .sort((a, b) => String(b.orden).localeCompare(String(a.orden)));
   const fmt = f => { const d = new Date(f); return isNaN(d) ? f : `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
-  $('#listaNotas').innerHTML = res.length ? res.map(n => `<div class="nota">
-      <div class="f"><span>${n.tipo === 'formacion' ? `📖 ${esc(n.medio)} · ${esc(n.fecha.replace('-S', ' · semana '))}` : esc(fmt(n.fecha))}</span>
-      ${n.tipo === 'oracion' ? `<button class="link" style="color:var(--red);padding:0" data-del="${n.id}">Borrar</button>` : ''}</div>
-      <div class="x">${esc(n.texto)}</div></div>`).join('')
+  const titulo = n => n.tipo === 'formacion'
+    ? `📖 ${esc(n.medio)} · semana del ${esc(fmt(lunesDeClave(n.sem) + "T12:00:00"))}` : `✍️ ${esc(fmt(n.fecha))}`;
+  $('#listaNotas').innerHTML = lista.length ? lista.map(n => `<div class="nota" data-k="${esc(n.key)}">
+      <div class="f"><span>${titulo(n)}</span>
+      ${notaEditando === n.key ? '' : `<span class="acc"><button class="link" data-ed>Editar</button><button class="link" style="color:var(--red)" data-del>Borrar</button></span>`}</div>
+      ${notaEditando === n.key
+        ? `<textarea>${esc(n.texto)}</textarea><div class="fila" style="margin-top:8px"><button class="btn" data-ok>Guardar</button><button class="btn sec" data-no>Cancelar</button></div>`
+        : `<div class="x">${esc(n.texto)}</div>${n.editada ? `<div class="ed">Editada el ${esc(fmt(n.editada))}</div>` : ''}`}</div>`).join('')
     : `<p class="muted">${q ? 'Nada encontrado.' : 'Aún no has escrito nada.'}</p>`;
+  const buscar = el => lista.find(n => n.key === el.closest('.nota').dataset.k);
+  const escribir = async (n, texto) => {
+    if (n.tipo === 'oracion') {
+      if (texto == null) Notas.datos.oracion = Notas.datos.oracion.filter(x => x.id !== n.id);
+      else { const o = Notas.datos.oracion.find(x => x.id === n.id); o.texto = texto; o.editada = new Date().toISOString(); }
+    } else {
+      const sem = Notas.datos.formacion[n.sem] || {}, k = n.sem + '|' + n.medio;
+      Notas.datos.formacionEd = Notas.datos.formacionEd || {};
+      if (texto == null) { delete sem[n.medio]; delete Notas.datos.formacionEd[k]; }
+      else { sem[n.medio] = texto; Notas.datos.formacionEd[k] = new Date().toISOString(); }
+    }
+    await Notas.guardar();
+  };
+  $$('#listaNotas [data-ed]').forEach(b => b.onclick = () => {
+    notaEditando = buscar(b).key; pintarListaNotas();
+    const ta = $('#listaNotas .nota textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  });
+  $$('#listaNotas [data-no]').forEach(b => b.onclick = () => { notaEditando = null; pintarListaNotas(); });
+  $$('#listaNotas [data-ok]').forEach(b => b.onclick = async () => {
+    const n = buscar(b), t = b.closest('.nota').querySelector('textarea').value.trim();
+    if (!t) return toast('La nota está vacía. Si quieres quitarla, usa Borrar.');
+    await escribir(n, t); notaEditando = null; toast('Nota guardada'); pintarListaNotas();
+  });
   $$('#listaNotas [data-del]').forEach(b => b.onclick = async () => {
     if (!confirmar('¿Borrar esta nota? No se puede recuperar.')) return;
-    Notas.datos.oracion = Notas.datos.oracion.filter(n => String(n.id) !== b.dataset.del);
-    await Notas.guardar(); pintarListaNotas();
+    await escribir(buscar(b), null); pintarListaNotas();
   });
+}
+// '2026-S48' → fecha (ISO) del lunes de esa semana
+function lunesDeClave(clave) {
+  const m = /^(\d{4})-S(\d{1,2})$/.exec(clave); if (!m) return clave;
+  const d = new Date(+m[1], 0, 4); const lun = lunesDe(d); lun.setDate(lun.getDate() + (m[2] - 1) * 7); return ymd(lun);
 }
 function confirmar(t) { return window.confirm(t); }
 $('#buscarNotas').oninput = debounce(pintarListaNotas, 150);
