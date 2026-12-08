@@ -1,25 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#1d2a44"/>
-  <!-- camino -->
-  <path d="M70 430 Q256 395 442 430" fill="none" stroke="#b8913a" stroke-width="10" stroke-linecap="round" opacity=".55"/>
-  <!-- bordón (bastón de peregrino) -->
-  <line x1="338" y1="118" x2="312" y2="422" stroke="#b8913a" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="340" cy="150" r="13" fill="#b8913a"/>
-  <g fill="none" stroke="#f3ead6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- brazo de atrás -->
-    <path d="M246 214 L206 262 L196 300" stroke-width="26"/>
-    <!-- piernas -->
-    <path d="M238 318 L212 368 L182 410" stroke-width="30"/>
-    <path d="M238 318 L268 366 L276 414" stroke-width="30"/>
-    <!-- tronco -->
-    <path d="M252 200 L238 318" stroke-width="40"/>
-    <!-- brazo al bastón -->
-    <path d="M250 212 L292 252 L322 238" stroke-width="26"/>
+  <!-- Kit del adscrito · Club Mizar: la Osa Mayor con Mizar (y su compañera Alcor) brillando como estrella guía -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1830"/>
+      <stop offset=".65" stop-color="#1d2a44"/>
+      <stop offset="1" stop-color="#3a3350"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(204 210) scale(150)">
+      <stop offset="0" stop-color="#f3d58a" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#d9b25a" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#d9b25a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe7b0"/>
+      <stop offset="1" stop-color="#c99a3f"/>
+    </linearGradient>
+  <clipPath id="marco"><rect width="512" height="512" rx="110"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco)">
+  <rect width="512" height="512" fill="url(#cielo)"/>
+  <circle cx="204" cy="210" r="150" fill="url(#halo)"/>
+
+  <!-- polvo de estrellas -->
+  <g fill="#f3ead6">
+    <circle cx="92" cy="110" r="2.2" opacity=".55"/><circle cx="410" cy="96" r="2.6" opacity=".7"/>
+    <circle cx="352" cy="150" r="1.6" opacity=".5"/><circle cx="130" cy="300" r="1.8" opacity=".45"/>
+    <circle cx="440" cy="250" r="1.7" opacity=".5"/><circle cx="72" cy="214" r="1.5" opacity=".4"/>
+    <circle cx="300" cy="82" r="1.9" opacity=".55"/><circle cx="168" cy="72" r="1.4" opacity=".45"/>
   </g>
-  <!-- mochila -->
-  <rect x="196" y="204" width="42" height="74" rx="14" transform="rotate(8 217 241)" fill="#b8913a"/>
-  <!-- cabeza y sombrero -->
-  <circle cx="262" cy="160" r="30" fill="#f3ead6"/>
-  <ellipse cx="262" cy="134" rx="54" ry="11" fill="#f3ead6"/>
-  <path d="M238 134 Q240 104 262 102 Q284 104 286 134 Z" fill="#f3ead6"/>
+
+  <g transform="translate(-22 4)">
+  <!-- Osa Mayor: líneas -->
+  <g fill="none" stroke="#d9b25a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".7">
+    <path d="M118 262 L226 206 L292 236 L330 276"/>
+    <path d="M330 276 L342 352 L430 346 L428 268 Z"/>
+  </g>
+  <!-- Osa Mayor: estrellas -->
+  <g fill="#f3ead6">
+    <circle cx="118" cy="262" r="8"/>
+    <circle cx="292" cy="236" r="8.5"/>
+    <circle cx="330" cy="276" r="7"/>
+    <circle cx="342" cy="352" r="8.5"/>
+    <circle cx="430" cy="346" r="9"/>
+    <circle cx="428" cy="268" r="10"/>
+  </g>
+
+  <!-- Mizar: estrella de cuatro puntas, y Alcor a su lado -->
+  <path d="M226 136 C232 188 244 200 296 206 C244 212 232 224 226 276 C220 224 208 212 156 206 C208 200 220 188 226 136 Z" fill="url(#oro)"/>
+  <circle cx="226" cy="206" r="11" fill="#fffaf0"/>
+  <path d="M262 150 C264 164 268 168 282 170 C268 172 264 176 262 190 C260 176 256 172 242 170 C256 168 260 164 262 150 Z" fill="#f3ead6"/>
+
+  </g>
+
+  <!-- horizonte: el camino de cada día -->
+  <path d="M0 452 Q256 396 512 452 L512 512 L0 512 Z" fill="#0b1224" opacity=".55"/>
+  <path d="M86 436 Q256 398 426 436" fill="none" stroke="#d9b25a" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  </g>
 </svg>

@@ -170,6 +170,11 @@ body.oscuro .ef-ver{color:var(--gold)}
 .tabla th{font-size:12px;color:var(--muted);font-weight:600;border-top:0}
 .barra{height:8px;border-radius:4px;background:var(--gold)}
 .ch-sec h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+.ch-rango{align-items:flex-end;flex-wrap:wrap}
+.ch-rango label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:0;min-width:130px}
+.ch-atajos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ch-atajos button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.ch-atajos button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .ch-nota{white-space:pre-wrap;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0}
 /* Examen de conciencia */
 .ex-bloque h3{font-family:var(--serif);font-size:18px;margin:0 0 4px}
@@ -195,7 +200,7 @@ body.oscuro .ef-ver{color:var(--gold)}
 
 <div id="login" class="oculto">
   <div class="card" style="max-width:420px;margin:30px auto">
-    <div style="text-align:center"><img src="icon.svg" alt="Peregrino" width="84" height="84" style="border-radius:20px"></div>
+    <div style="text-align:center"><img src="icon.svg" alt="Kit del adscrito" width="84" height="84" style="border-radius:20px"></div>
     <h2 style="text-align:center;margin-top:14px" id="loginTitulo">Entrar</h2>
     <form id="formLogin" autocomplete="on">
       <div id="lgPaso1">
@@ -1516,29 +1521,54 @@ function pintarRosario() {
    ========================================================= */
 $('#btnPrepararCharla').onclick = () => { contarUso('charla'); $$('main > section').forEach(s => s.classList.toggle('oculto', s.id !== 'v-charla')); window.scrollTo(0, 0); pintarCharla(); };
 $('#chVolver').onclick = () => irA('formacion');
+// Rango de fechas de la charla (por defecto, los últimos 7 días). Se recuerda mientras la app está abierta.
+let chRango = null;
+function rangoPorDefecto() { const h = new Date(), d = new Date(h); d.setDate(h.getDate() - 7); return { desde: ymd(d), hasta: ymd(h) }; }
 function pintarCharla() {
   if (Notas.bloqueado()) { $('#chCuerpo').innerHTML = ''; pintarCandado($('#chCandado'), pintarCharla); return; }
   $('#chCandado').innerHTML = ''; Notas.cargarSinPin();
-  const hoy = new Date(), hace7 = new Date(hoy); hace7.setDate(hoy.getDate() - 7);
+  if (!chRango) chRango = rangoPorDefecto();
+  const { desde, hasta } = chRango;
+  const enRango = f => f >= desde && f <= hasta;       // f = 'AAAA-MM-DD'
   const cont = SERV && SERV.contenido || {};
-  const semanas = [claveSemana(lunesDe(hace7)), claveSemana(lunesDe(hoy))].filter((v, i, a) => a.indexOf(v) === i);
+  // Formación: las semanas que se solapan con el rango
   const medios = [];
-  semanas.forEach(s => Object.entries(Notas.datos.formacion[s] || {}).forEach(([m, t]) => { if (t.trim()) medios.push({ m, t, s }); }));
-  const props = Object.entries(Notas.datos.propositos || {}).filter(([f]) => new Date(f + 'T12:00:00') >= hace7).sort();
-  const oracion = Notas.datos.oracion.filter(n => new Date(n.fecha) >= hace7).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  Object.keys(Notas.datos.formacion || {}).sort().forEach(s => {
+    const lun = lunesDeClave(s); if (!/^\d{4}-\d{2}-\d{2}$/.test(lun)) return;
+    const dom = new Date(lun + 'T12:00:00'); dom.setDate(dom.getDate() + 6);
+    if (lun > hasta || ymd(dom) < desde) return;
+    Object.entries(Notas.datos.formacion[s] || {}).forEach(([m, t]) => { if ((t || '').trim()) medios.push({ m, t, s }); });
+  });
+  const props = Object.entries(Notas.datos.propositos || {}).filter(([f]) => enRango(f)).sort();
+  const oracion = Notas.datos.oracion.filter(n => enRango(ymd(new Date(n.fecha)))).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const comoTxt = { bien: '🙂', regular: '😐', mal: '😕' };
-  const fc = f => { const d = new Date(f); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}`; };
+  const fc = f => { const d = new Date(f); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const fsem = s => { const d = new Date(lunesDeClave(s) + 'T12:00:00'); return `semana del ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const variasSemanas = new Set(medios.map(x => x.s)).size > 1;
+  const atajos = [['7', 'Última semana'], ['14', '2 semanas'], ['mes', 'Este mes'], ['30', '30 días']];
   $('#chCuerpo').innerHTML = `
-    <div class="card"><h2>Preparar la charla fraterna</h2><p class="muted" style="margin:0">Lo que has apuntado estos 7 días, junto. Solo lo ves tú.</p></div>
+    <div class="card"><h2>Preparar la charla fraterna</h2><p class="muted" style="margin:0 0 10px">Lo que has apuntado en estas fechas, junto. Solo lo ves tú.</p>
+      <div class="fila ch-rango"><label>Desde<input type="date" id="chDesde" value="${desde}" max="${hasta}"></label><label>Hasta<input type="date" id="chHasta" value="${hasta}" min="${desde}"></label></div>
+      <div class="ch-atajos">${atajos.map(([k, t]) => `<button data-rango="${k}">${t}</button>`).join('')}</div></div>
     <div class="card ch-sec"><h3>Guion</h3><div style="white-space:pre-wrap">${esc(cont.guion_charla_fraterna || GUION_POR_DEFECTO)}</div></div>
-    <div class="card ch-sec"><h3>Mis propósitos</h3>${props.length ? props.map(([f, p]) => `<div class="ch-nota"><span class="muted">${fc(f + 'T12:00:00')}${p.como ? ' · ' + comoTxt[p.como] : ''}</span><br>${esc(p.texto)}${p.nota ? `<br><span class="muted">${esc(p.nota)}</span>` : ''}</div>`).join('') : '<p class="muted">No has apuntado propósitos esta semana.</p>'}</div>
-    ${seccionExamenCharla(hace7)}
-    <div class="card ch-sec"><h3>Lo que me ha dado luz en la formación</h3>${medios.length ? medios.map(x => `<div class="ch-nota"><b>${esc(x.m)}</b><br>${esc(x.t)}</div>`).join('') : '<p class="muted">Sin notas de formación estos días.</p>'}</div>
-    <div class="card ch-sec"><h3>De mi oración</h3>${oracion.length ? oracion.map(n => `<div class="ch-nota"><span class="muted">${fc(n.fecha)}</span><br>${esc(n.texto)}</div>`).join('') : '<p class="muted">Sin notas de oración estos días.</p>'}</div>
+    <div class="card ch-sec"><h3>Mis propósitos</h3>${props.length ? props.map(([f, p]) => `<div class="ch-nota"><span class="muted">${fc(f + 'T12:00:00')}${p.como ? ' · ' + comoTxt[p.como] : ''}</span><br>${esc(p.texto)}${p.nota ? `<br><span class="muted">${esc(p.nota)}</span>` : ''}</div>`).join('') : '<p class="muted">No has apuntado propósitos en estas fechas.</p>'}</div>
+    ${seccionExamenCharla(desde, hasta)}
+    <div class="card ch-sec"><h3>Lo que me ha dado luz en la formación</h3>${medios.length ? medios.map(x => `<div class="ch-nota"><b>${esc(x.m)}</b>${variasSemanas ? ` <span class="muted">· ${fsem(x.s)}</span>` : ''}<br>${esc(x.t)}</div>`).join('') : '<p class="muted">Sin notas de formación en estas fechas.</p>'}</div>
+    <div class="card ch-sec"><h3>De mi oración</h3>${oracion.length ? oracion.map(n => `<div class="ch-nota"><span class="muted">${fc(n.fecha)}</span><br>${esc(n.texto)}</div>`).join('') : '<p class="muted">Sin notas de oración en estas fechas.</p>'}</div>
     <div class="card ch-sec"><h3>Para decir en la charla</h3>
       <textarea id="chExtra" placeholder="Algo más que quieras contar: una dificultad, una alegría, una pregunta…">${esc(Notas.datos.charlaExtra || '')}</textarea><div class="guardado" id="chOk"></div></div>`;
   const g = debounce(async () => { await Notas.guardar(); $('#chOk').textContent = 'Guardado'; }, 600);
   $('#chExtra').oninput = e => { Notas.datos.charlaExtra = e.target.value; g(); };
+  const cambiar = (d, h) => { if (!d || !h) return; if (d > h) [d, h] = [h, d]; chRango = { desde: d, hasta: h }; pintarCharla(); };
+  $('#chDesde').onchange = e => cambiar(e.target.value, chRango.hasta);
+  $('#chHasta').onchange = e => cambiar(chRango.desde, e.target.value);
+  let marcado = false;
+  $$('#chCuerpo [data-rango]').forEach(b => {
+    const hoy = new Date(), h = ymd(hoy), k = b.dataset.rango, d = new Date(hoy);
+    if (k === 'mes') d.setDate(1); else d.setDate(hoy.getDate() - +k);
+    if (!marcado && ymd(d) === desde && h === hasta) { b.classList.add('on'); marcado = true; }
+    b.onclick = () => cambiar(ymd(d), h);
+  });
 }
 
 /* =========================================================
@@ -1636,17 +1666,17 @@ function pintarExamen() {
   };
 }
 
-// Resumen de los exámenes de la última semana para preparar la charla fraterna
-function seccionExamenCharla(desde) {
-  const dias = Object.entries(Notas.datos.examenes || {}).filter(([f]) => new Date(f + 'T12:00:00') >= desde).sort();
-  if (!dias.length) return `<div class="card ch-sec"><h3>De mi examen</h3><p class="muted">No has hecho el examen en la app estos días.</p></div>`;
+// Resumen de los exámenes del rango elegido para preparar la charla fraterna
+function seccionExamenCharla(desde, hasta) {
+  const dias = Object.entries(Notas.datos.examenes || {}).filter(([f]) => f >= desde && f <= hasta).sort();
+  if (!dias.length) return `<div class="card ch-sec"><h3>De mi examen</h3><p class="muted">No has hecho el examen en la app en estas fechas.</p></div>`;
   const cuenta = {};
   dias.forEach(([, e]) => (e.marcas || []).forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; }));
   const top = Object.entries(cuenta).filter(([id]) => EXAMEN_TEXTO[id]).sort((a, b) => b[1] - a[1]);
-  const fc = f => { const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}`; };
+  const fc = f => { const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
   const conTexto = dias.filter(([, e]) => (e.charla || '').trim() || (e.perdon || '').trim() || (e.gracias || '').trim());
   return `<div class="card ch-sec"><h3>De mi examen</h3>
-    <p class="muted" style="margin:0 0 6px">${dias.length} ${dias.length === 1 ? 'día' : 'días'} con examen esta semana.</p>
+    <p class="muted" style="margin:0 0 6px">${dias.length} ${dias.length === 1 ? 'día' : 'días'} con examen en estas fechas.</p>
     ${top.length ? `<p style="margin:8px 0 4px"><b>Lo que más se repite</b></p>${top.slice(0, 5).map(([id, n]) => `<div class="ch-nota">${esc(EXAMEN_TEXTO[id])} <span class="muted">· ${n} ${n === 1 ? 'vez' : 'veces'}</span></div>`).join('')}` : '<p class="muted">No has marcado ningún punto a mejorar.</p>'}
     ${conTexto.map(([f, e]) => `<div class="ch-nota"><span class="muted">${fc(f)}</span>${(e.charla || '').trim() ? `<br><b>Para comentar:</b> ${esc(e.charla)}` : ''}${(e.perdon || '').trim() ? `<br><span class="muted">Perdón:</span> ${esc(e.perdon)}` : ''}${(e.gracias || '').trim() ? `<br><span class="muted">Gracias:</span> ${esc(e.gracias)}` : ''}</div>`).join('')}</div>`;
 }
@@ -1655,6 +1685,9 @@ function seccionExamenCharla(desde) {
    NOVEDADES DE LA APP (se enseñan una vez al arrancar tras actualizarse)
    ========================================================= */
 const NOVEDADES_APP = [
+  { v: 12, fecha: 'diciembre 2026', cosas: [
+    '📅 En <b>Preparar la charla fraterna</b> eliges las fechas (desde / hasta) y se juntan las notas de esos días.',
+    '✨ Nuevo icono: la Osa Mayor con Mizar brillando.' ] },
   { v: 11, fecha: 'diciembre 2026', cosas: [
     '🙏 Nueva pestaña <b>Lista</b> en Rezar: escribe las personas por las que quieres rezar. Solo la ves tú.' ] },
   { v: 10, fecha: 'diciembre 2026', cosas: [
@@ -1914,7 +1947,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 11;
+const VERSION_APP = 12;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
