@@ -148,6 +148,11 @@ body.oscuro .ef-ver{color:var(--gold)}
 .ev-card{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
 .ev-card .ic{font-size:30px}
 .ev-card b{display:block;font-size:16px}
+.med-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:600;margin:0 0 6px}
+.med-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);padding:10px 0}
+.med-link+.med-link{border-top:1px solid var(--line)}
+.med-link .ic{font-size:24px;flex:none}
+.med-link b{display:block;font-size:15px}
 .int{padding:10px 0;border-top:1px solid var(--line)}
 .int:first-child{border-top:0}
 .int .tx{font-size:16px}
@@ -225,6 +230,8 @@ body.oscuro .ef-ver{color:var(--gold)}
     <div id="avisoCentro" class="aviso oculto"></div>
 
     <div id="evCard"></div>
+
+    <div class="card" id="medCard"></div>
 
     <div id="efCard"></div>
 
@@ -1010,7 +1017,7 @@ function pintarHoy() {
   $('#cabFecha').textContent = fechaLarga(hoy).replace(/^./, m => m.toUpperCase());
   $('#btnComidas').href = CONFIG.urlComidas;
   $('#cardComidas').classList.toggle('oculto', !(SESION && SESION.perfil && SESION.perfil.comida));
-  pintarEvangelio(); pintarProposito(); pintarIntenciones();
+  pintarEvangelio(); pintarMeditacion(); pintarProposito(); pintarIntenciones();
   { const ex = !Notas.bloqueado() && Notas.datos && Notas.datos.examenes && Notas.datos.examenes[diaExamen()];
     const b = $('#btnExamen'); b.textContent = ex && ex.hecho ? '✓ Examen de hoy hecho · revisar' : '🔍 Examen de conciencia de hoy';
     b.classList.toggle('sec', !(hoy.getHours() >= HORA_EXAMEN && !(ex && ex.hecho))); }
@@ -1364,6 +1371,20 @@ function pintarPendientes() {
 }
 
 /* =========================================================
+   MEDITACIÓN DEL DÍA (opusdei.org y Hablar con Dios)
+   ========================================================= */
+function pintarMeditacion() {
+  const f = ymd(new Date()), m = SERV && SERV.meditacion && SERV.meditacion.fecha === f ? SERV.meditacion : null;
+  const op = { url: 'https://opusdei.org/es-es/meditation/' + f + '/', titulo: (m && m.opus.titulo) || 'Meditación de hoy' };
+  const hc = { url: 'https://hablarcondios.org/meditacion-diaria/', titulo: (m && m.hcd.titulo) || 'Meditación de hoy', dia: (m && m.hcd.dia) || '' };
+  $('#medCard').innerHTML = `<p class="med-h">Meditación de hoy</p>
+    <a class="med-link" href="${esc(op.url)}" target="_blank" rel="noopener"><span class="ic">🕯️</span>
+      <span><b>${esc(op.titulo)}</b><span class="muted" style="font-size:13px">opusdei.org ↗</span></span></a>
+    <a class="med-link" href="${esc(hc.url)}" target="_blank" rel="noopener"><span class="ic">🙏</span>
+      <span><b>${esc(hc.titulo)}</b><span class="muted" style="font-size:13px">Hablar con Dios${hc.dia ? ' · ' + esc(hc.dia) : ''} ↗</span></span></a>`;
+}
+
+/* =========================================================
    EVANGELIO DEL DÍA
    ========================================================= */
 function pintarEvangelio() {
@@ -1685,6 +1706,8 @@ function seccionExamenCharla(desde, hasta) {
    NOVEDADES DE LA APP (se enseñan una vez al arrancar tras actualizarse)
    ========================================================= */
 const NOVEDADES_APP = [
+  { v: 13, fecha: 'diciembre 2026', cosas: [
+    '🕯️ En <b>Hoy</b> tienes la <b>meditación del día</b> de opusdei.org y de Hablar con Dios, a un toque.' ] },
   { v: 12, fecha: 'diciembre 2026', cosas: [
     '📅 En <b>Preparar la charla fraterna</b> eliges las fechas (desde / hasta) y se juntan las notas de esos días.',
     '✨ Nuevo icono: la Osa Mayor con Mizar brillando.' ] },
@@ -1947,7 +1970,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 12;
+const VERSION_APP = 13;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});

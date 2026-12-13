@@ -232,7 +232,7 @@ const ACCIONES = {
     try { apuntarUso_(u.datos[COL.usuario], p.uso); } catch (e) { }
     escribir_(u.fila, { ultimoAcceso: fechaCorta_(new Date()) });
     return { perfil: perfil_(u), contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde),
-      evangelio: evangelio_(), intenciones: intenciones_(u) };
+      evangelio: evangelio_(), meditacion: meditacion_(), intenciones: intenciones_(u) };
   },
 
   efemerides(p) {
@@ -412,6 +412,33 @@ function evangelio_() {
     return false;
   });
   c.put(k, JSON.stringify(res), 3 * 3600);
+  return res;
+}
+
+/* ---------- Meditación del día (opusdei.org y Hablar con Dios) ---------- */
+// Solo se guardan el título y el enlace: el texto se lee en cada web.
+function meditacion_() {
+  const fecha = hoyISO_(), c = CacheService.getScriptCache(), k = 'meditacion_' + fecha, g = c.get(k);
+  if (g) return JSON.parse(g);
+  const bajar = url => { const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true }); return r.getResponseCode() === 200 ? r.getContentText() : ''; };
+  const res = { fecha, opus: { url: 'https://opusdei.org/es-es/meditation/' + fecha + '/', titulo: '' }, hcd: { url: 'https://hablarcondios.org/meditacion-diaria/', titulo: '', dia: '' } };
+  try {
+    const html = bajar(res.opus.url);
+    const m = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i) || html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (m) res.opus.titulo = limpiar_(m[1]).replace(/\s*[|\-–]\s*Opus Dei\s*$/i, '').replace(/^Meditaciones:\s*/i, '');
+  } catch (e) { }
+  try {
+    const html = bajar(res.hcd.url);
+    const cuerpo = html.split(/<main[\s>]|<article[\s>]/i)[1] || html;
+    const lineas = limpiar_(cuerpo.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<\/(h\d|p|div|li|strong|b)>|<br\s*\/?>/gi, '\n')).split('\n').map(x => x.trim()).filter(Boolean);
+    // El título va en mayúsculas ("LA ALEGRÍA DEL ADVIENTO") y justo antes, el día litúrgico ("Adviento. Tercer domingo")
+    const i = lineas.findIndex(x => x.length >= 6 && x.length <= 90 && /[A-ZÁÉÍÓÚÑ]{3}/.test(x) && x === x.toUpperCase() && !/MEDITACI[OÓ]N DIARIA/i.test(x));
+    if (i >= 0) {
+      res.hcd.titulo = lineas[i].charAt(0) + lineas[i].slice(1).toLowerCase();
+      if (i > 0 && lineas[i - 1].length <= 80 && !/meditaci[oó]n diaria/i.test(lineas[i - 1])) res.hcd.dia = lineas[i - 1];
+    }
+  } catch (e) { }
+  c.put(k, JSON.stringify(res), (res.opus.titulo && res.hcd.titulo ? 6 : 1) * 3600);
   return res;
 }
 
