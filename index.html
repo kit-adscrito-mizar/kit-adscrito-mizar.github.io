@@ -472,7 +472,7 @@ body.oscuro .ef-ver{color:var(--gold)}
       <p class="muted">Al cerrar sesión, tus notas siguen en este móvil.</p>
     </div>
 
-    <p class="muted" style="text-align:center">Kit del adscrito · Club Mizar · versión <span id="verApp"></span> · <button class="link" id="btnVerNovedades" style="font-size:13px;padding:0">Qué hay de nuevo</button></p>
+    <p class="muted" style="text-align:center">Kit del adscrito<span id="pieCentro"> · Club Mizar</span> · versión <span id="verApp"></span> · <button class="link" id="btnVerNovedades" style="font-size:13px;padding:0">Qué hay de nuevo</button></p>
   </section>
 </main>
 
@@ -498,6 +498,7 @@ const CONFIG = {
 };
 // ENLACE ABIERTO (.../abierto/ lleva a .../?abierto): es esta misma app, con las mismas actualizaciones,
 // pero sin usuario ni contraseña y sin "Para encomendar". Tampoco hay comidas, cuenta ni copia en el servidor.
+// Es para cualquiera: nada propio del centro (ni el aviso del centro ni "Club Mizar").
 // Guarda sus cosas en el móvil aparte (claves "kitabierto.").
 const ABIERTO = /[?&]abierto\b/.test(location.search);
 
@@ -926,7 +927,7 @@ async function actualizar() {
     if (j.perfil) { SESION.perfil = j.perfil; LS.set('sesion', SESION); }
   } catch (e) {
     if (e instanceof ErrorSesion) return;
-    if (!SERV) toast('Sin conexión con el centro');
+    if (!SERV) toast(ABIERTO ? 'Sin conexión' : 'Sin conexión con el centro');
   }
   render();
 }
@@ -1028,7 +1029,7 @@ function pintarHoy() {
     const b = $('#btnExamen'); b.textContent = ex && ex.hecho ? '✓ Examen de hoy hecho · revisar' : '🔍 Examen de conciencia de hoy';
     b.classList.toggle('sec', !(hoy.getHours() >= HORA_EXAMEN && !(ex && ex.hecho))); }
 
-  const aviso = SERV && SERV.contenido && SERV.contenido.aviso_del_centro;
+  const aviso = !ABIERTO && SERV && SERV.contenido && SERV.contenido.aviso_del_centro; // el enlace abierto no lleva cosas del centro
   $('#avisoCentro').classList.toggle('oculto', !aviso);
   if (aviso) $('#avisoCentro').textContent = aviso;
 
@@ -1978,7 +1979,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 14;
+const VERSION_APP = 15;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
@@ -1993,7 +1994,7 @@ $('#btnVerNovedades').onclick = () => mostrarNovedades(0);
 if (LS.get('versionVista', null) == null && !SESION) LS.set('versionVista', VERSION_APP);
 if (ABIERTO) {
   INVITACION = null;
-  ['#intCard', '#cardCuenta', '#copiaServidor'].forEach(x => $(x).classList.add('oculto'));
+  ['#intCard', '#cardCuenta', '#copiaServidor', '#pieCentro', '#avisoCentro'].forEach(x => $(x).classList.add('oculto'));
   ocultarLogin(); irA('hoy'); actualizar(); avisarNovedades();
 }
 else if (INVITACION) { LS.del('sesion'); SESION = null; mostrarLogin('invitacion'); }

@@ -233,7 +233,8 @@ const ACCIONES = {
     let desde = new Date();
     if (/^\d{4}-\d{2}-\d{2}$/.test(p.hoy || '')) { const [y, m, d] = p.hoy.split('-').map(Number); desde = new Date(y, m - 1, d, 12); }
     try { apuntarUso_(USO_ABIERTO, p.uso); } catch (e) { }
-    return { contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde),
+    const contenido = contenido_(); delete contenido.aviso_del_centro; // nada propio del centro: es para cualquiera
+    return { contenido, novedades: novedades_(), efemerides: efemerides_(desde),
       evangelio: evangelio_(), meditacion: meditacion_() };
   },
 
