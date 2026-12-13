@@ -6,6 +6,8 @@
  *  - Lee las efemérides del calendario "Aniversarios OD".
  *  - Sirve las preces, el guion de la charla fraterna y un aviso, que se escriben en la hoja "Kit del adscrito · contenido".
  *  - Las notas personales NO pasan nunca por aquí: se quedan en el móvil de cada uno.
+ *  - Enlace abierto (sin usuario): la acción "abierto" da solo lo común (contenido, Padre, efemérides,
+ *    Evangelio, meditación). Nunca intenciones, usuarios ni copias. Su uso se cuenta todo junto.
  *
  * Instalación (una sola vez): ejecuta  instalar  y acepta los permisos. Después: Implementar → Aplicación web.
  */
@@ -226,6 +228,15 @@ const ACCIONES = {
     return { token: crearToken_(u.datos[COL.usuario], version), perfil: perfil_(u) };
   },
 
+  // Enlace abierto: lo mismo que "datos", pero sin usuario y sin intenciones
+  abierto(p) {
+    let desde = new Date();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(p.hoy || '')) { const [y, m, d] = p.hoy.split('-').map(Number); desde = new Date(y, m - 1, d, 12); }
+    try { apuntarUso_(USO_ABIERTO, p.uso); } catch (e) { }
+    return { contenido: contenido_(), novedades: novedades_(), efemerides: efemerides_(desde),
+      evangelio: evangelio_(), meditacion: meditacion_() };
+  },
+
   datos(p, u) {
     let desde = new Date();
     if (/^\d{4}-\d{2}-\d{2}$/.test(p.hoy || '')) { const [y, m, d] = p.hoy.split('-').map(Number); desde = new Date(y, m - 1, d, 12); }
@@ -343,20 +354,23 @@ const ACCIONES = {
     const sh = hojaDe_('Uso', CAB_USO_), n = sh.getLastRow() - 1;
     const filas = n > 0 ? sh.getRange(2, 1, n, CAB_USO_.length).getValues() : [];
     const hoy = new Date(hoyISO_() + 'T12:00:00'), dias = d => Math.round((hoy - new Date(String(d) + 'T12:00:00')) / 86400000);
-    const porUsuario = {}, secciones = {}, porDia = {};
+    const porUsuario = {}, secciones = {}, porDia = {}, abierto = { aperturas30: 0, dias30: 0, dias7: 0 };
     filas.forEach(f => {
       const fecha = typeof f[0] === 'string' ? f[0] : Utilities.formatDate(f[0], 'Europe/Madrid', 'yyyy-MM-dd');
       const hace = dias(fecha); if (hace > 30) return;
+      // El enlace abierto se cuenta aparte, para no mezclarlo con los adscritos
+      if (f[1] === USO_ABIERTO) { abierto.aperturas30 += Number(f[2] || 0); abierto.dias30++; if (hace < 7) abierto.dias7++; return; }
       const x = porUsuario[f[1]] = porUsuario[f[1]] || { aperturas30: 0, dias30: 0, dias7: 0 };
       x.aperturas30 += Number(f[2] || 0); x.dias30++; if (hace < 7) x.dias7++;
       if (hace < 14) porDia[fecha] = (porDia[fecha] || 0) + 1;
       CAB_USO_.slice(3).forEach((s, i) => secciones[s] = (secciones[s] || 0) + Number(f[3 + i] || 0));
     });
-    return { porUsuario, secciones, porDia };
+    return { porUsuario, secciones, porDia, abierto };
   }
 };
 
 /* ---------- uso, intenciones y utilidades ---------- */
+const USO_ABIERTO = '(enlace abierto)';
 const CAB_USO_ = ['fecha', 'usuario', 'aperturas', 'hoy', 'rezar', 'formacion', 'notas', 'mas', 'rosario', 'charla'];
 function apuntarUso_(usuario, uso) {
   const sh = hojaDe_('Uso', CAB_USO_), fecha = hoyISO_();
@@ -446,6 +460,9 @@ function soloAdmin_(u) { if (u.datos[COL.rol] !== 'admin') throw new Error('Solo
 
 /* ================== ENTRADA DE LA APP ================== */
 
+// Acciones que no piden usuario. Todo lo demás exige sesión.
+const SIN_USUARIO_ = ['entrar', 'aceptarInvitacion', 'abierto', 'efemerides'];
+
 function doPost(e) {
   let p = {};
   try { p = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'Petición no válida' }); }
@@ -453,7 +470,7 @@ function doPost(e) {
   if (!fn) return json_({ ok: false, error: 'Acción desconocida' });
   try {
     let u = null;
-    if (p.accion !== 'entrar' && p.accion !== 'aceptarInvitacion') u = verificar_(p.token);
+    if (SIN_USUARIO_.indexOf(p.accion) < 0) u = verificar_(p.token);
     return json_(Object.assign({ ok: true }, fn(p, u)));
   } catch (err) {
     const m = String(err && err.message || err);

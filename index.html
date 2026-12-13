@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kit del adscrito</title>
 <meta name="theme-color" content="#1d2a44">
-<link rel="manifest" href="manifest.json">
+<script>/* Enlace abierto (.../?abierto): se instala como app aparte, con su propio manifiesto */
+(function () { var l = document.createElement('link'); l.rel = 'manifest'; l.href = /[?&]abierto\b/.test(location.search) ? 'manifest-abierto.json' : 'manifest.json'; document.head.appendChild(l); })();</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -457,7 +458,7 @@ body.oscuro .ef-ver{color:var(--gold)}
       <div id="usoDatos"><p class="muted">Cargando…</p></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="cardCuenta">
       <h2>Mi cuenta</h2>
       <p style="margin-top:0" id="miCuenta"></p>
       <details>
@@ -495,6 +496,10 @@ const CONFIG = {
   // Dirección del script de Google (aplicación web)
   servidor: 'https://script.google.com/macros/s/AKfycbyIVzo9h_IMT-t5j4t4Ui0KgttVb26x7EHV49dRGmdmsZasD9YrELe37ucOjNPkNyhc/exec'
 };
+// ENLACE ABIERTO (.../abierto/ lleva a .../?abierto): es esta misma app, con las mismas actualizaciones,
+// pero sin usuario ni contraseña y sin "Para encomendar". Tampoco hay comidas, cuenta ni copia en el servidor.
+// Guarda sus cosas en el móvil aparte (claves "kitabierto.").
+const ABIERTO = /[?&]abierto\b/.test(location.search);
 
 const GUION_POR_DEFECTO =
 `1. Empieza en presencia de Dios, con una breve oración.
@@ -773,10 +778,11 @@ const URL_PRECES = 'https://multimedia.opusdei.org/pdf/es/preces-la-es-mobile.pd
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREFIJO_LS = ABIERTO ? 'kitabierto.' : 'kit.';
 const LS = {
-  get(k, def) { try { const v = localStorage.getItem('kit.' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
-  set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch (e) { toast('No se ha podido guardar en el móvil'); } },
-  del(k) { try { localStorage.removeItem('kit.' + k); } catch (e) {} }
+  get(k, def) { try { const v = localStorage.getItem(PREFIJO_LS + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(PREFIJO_LS + k, JSON.stringify(v)); } catch (e) { toast('No se ha podido guardar en el móvil'); } },
+  del(k) { try { localStorage.removeItem(PREFIJO_LS + k); } catch (e) {} }
 };
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -891,7 +897,7 @@ document.addEventListener('visibilitychange', () => {
    SERVIDOR DEL CENTRO (script de Google)
    ========================================================= */
 // Sesión: el token se guarda en el móvil; la contraseña nunca.
-let SESION = LS.get('sesion', null); // { token, perfil }
+let SESION = ABIERTO ? null : LS.get('sesion', null); // { token, perfil }
 
 class ErrorSesion extends Error {}
 async function api(accion, datos = {}) {
@@ -901,7 +907,7 @@ async function api(accion, datos = {}) {
     body: JSON.stringify({ accion, token: SESION && SESION.token, ...datos })
   });
   const j = await r.json();
-  if (j.sesion === false) { cerrarSesion(true); throw new ErrorSesion(j.error); }
+  if (j.sesion === false && !ABIERTO) { cerrarSesion(true); throw new ErrorSesion(j.error); }
   if (!j.ok) throw new Error(j.error || 'Error del servidor');
   return j;
 }
@@ -911,10 +917,10 @@ function cfg() { return { servidor: CONFIG.servidor }; }
 let SERV = LS.get('cache', null); // última respuesta guardada para poder usarla sin conexión
 
 async function actualizar() {
-  if (!SESION) return;
+  if (!SESION && !ABIERTO) return;
   try {
     const uso = LS.get('uso', {});
-    const j = await api('datos', { hoy: ymd(new Date()), uso });
+    const j = await api(ABIERTO ? 'abierto' : 'datos', { hoy: ymd(new Date()), uso });
     LS.del('uso');
     SERV = j; LS.set('cache', j);
     if (j.perfil) { SESION.perfil = j.perfil; LS.set('sesion', SESION); }
@@ -1436,6 +1442,7 @@ let plazoInt = 'semana';
 $$('#intPlazo button').forEach(b => b.onclick = () => { plazoInt = b.dataset.p; $$('#intPlazo button').forEach(x => x.classList.toggle('on', x === b)); });
 const PLAZOS = { hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes' };
 function pintarIntenciones() {
+  if (ABIERTO) return;
   const l = SERV && SERV.intenciones;
   if (!l) { $('#intLista').innerHTML = '<p class="muted">Cargando…</p>'; return; }
   $('#intLista').innerHTML = !l.length ? '<p class="muted" style="margin:0">Ahora no hay intenciones. Puedes pedir oraciones por algo que te importe.</p>' : l.map(x => `<div class="int">
@@ -1914,6 +1921,7 @@ async function cargarUso() {
     c.innerHTML = `<p style="margin-top:0"><b>${activos7}</b> de ${filas.length} la han usado esta semana.</p>
       <table class="tabla"><tr><th>Quién</th><th>Días (7)</th><th>Días (30)</th><th>Aperturas</th><th>Último</th></tr>
       ${filas.map(f => `<tr><td>${esc(f.nombre || f.usuario)}</td><td>${f.dias7}</td><td>${f.dias30}</td><td>${f.aperturas30}</td><td class="muted">${esc(f.ultimoAcceso || '—')}</td></tr>`).join('')}</table>
+      ${j.abierto ? `<p class="muted" style="margin:8px 0 0">Enlace abierto (sin usuario, todos juntos): ${j.abierto.aperturas30} ${j.abierto.aperturas30 === 1 ? 'apertura' : 'aperturas'} en 30 días · usado ${j.abierto.dias7} de los últimos 7 días.</p>` : ''}
       <h3 style="font-size:15px;margin:16px 0 6px">Qué se usa más</h3>
       ${Object.entries(j.secciones).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([s, v]) => `<div style="margin:6px 0"><div class="fila" style="justify-content:space-between;font-size:14px"><span>${NOMBRE_SECCION[s] || s}</span><span class="muted" style="flex:none">${v}</span></div><div class="barra" style="width:${Math.round(v / maxS * 100)}%"></div></div>`).join('') || '<p class="muted">Aún no hay datos.</p>'}
       ${dias.length ? `<h3 style="font-size:15px;margin:16px 0 6px">Personas por día (14 días)</h3><div style="display:flex;align-items:flex-end;gap:4px;height:70px">${dias.map(d => `<div title="${d}: ${j.porDia[d]}" style="flex:1;background:var(--gold);border-radius:3px 3px 0 0;height:${Math.max(6, j.porDia[d] / Math.max(...Object.values(j.porDia)) * 100)}%"></div>`).join('')}</div>` : ''}
@@ -1970,7 +1978,7 @@ aplicarLectura();
 Notas.cargarSinPin();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Actualización automática: cuando hay versión nueva, se instala y la app se recarga sola una vez
-const VERSION_APP = 13;
+const VERSION_APP = 14;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
@@ -1983,7 +1991,12 @@ $('#verApp').textContent = VERSION_APP;
 $('#btnVerNovedades').onclick = () => mostrarNovedades(0);
 // Quien instala la app por primera vez no necesita ver las novedades: empieza ya en la versión actual
 if (LS.get('versionVista', null) == null && !SESION) LS.set('versionVista', VERSION_APP);
-if (INVITACION) { LS.del('sesion'); SESION = null; mostrarLogin('invitacion'); }
+if (ABIERTO) {
+  INVITACION = null;
+  ['#intCard', '#cardCuenta', '#copiaServidor'].forEach(x => $(x).classList.add('oculto'));
+  ocultarLogin(); irA('hoy'); actualizar(); avisarNovedades();
+}
+else if (INVITACION) { LS.del('sesion'); SESION = null; mostrarLogin('invitacion'); }
 else if (SESION && !SESION.perfil?.debeCambiar) { ocultarLogin(); irA('hoy'); actualizar(); avisarNovedades(); }
 else { LS.del('sesion'); SESION = null; mostrarLogin('entrar'); }
 </script>
